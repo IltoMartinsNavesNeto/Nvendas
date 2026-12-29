@@ -1,0 +1,343 @@
+:root {
+  --ink: #16193b;
+  --mutedInk: #5b5f80;
+  --line: #dcdeea;
+  --surface: #ffffff;
+  --background: #f3f4f9;
+  --brand: #ff7a3d;
+  --brandSoft: #ffe6d9;
+  --danger: #b3261e;
+  --pageWidth: 64rem;
+  color: var(--ink);
+  background: var(--background);
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid #4c63ff;
+  outline-offset: 2px;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.appHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem max(1rem, (100vw - var(--pageWidth)) / 2) 0.875rem;
+  background: var(--ink);
+}
+
+.appHeader input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.appHeader input:focus-visible {
+  outline-color: var(--brand);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  margin-left: -0.375rem;
+  color: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+main {
+  max-width: calc(var(--pageWidth) + 2rem);
+  margin: 0 auto;
+  padding: 0 1rem 7rem;
+}
+
+.categories {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 -1rem;
+  padding: 0.875rem 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.categories button {
+  flex: none;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.categories button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.repeatButton {
+  width: 100%;
+  margin-bottom: 0.875rem;
+  background: var(--brandSoft);
+  font-weight: 600;
+}
+
+.productList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.625rem;
+}
+
+.productCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  background: var(--surface);
+}
+
+.productCard.isSelected {
+  border-color: var(--brand);
+}
+
+.productDetails p,
+.price small {
+  color: var(--mutedInk);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.productPurchase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+}
+
+.price {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.addButton {
+  padding: 0 1rem;
+  background: var(--ink);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.unavailable {
+  color: var(--mutedInk);
+  font-weight: 600;
+}
+
+.quantityControl {
+  display: flex;
+  flex: none;
+  border-radius: 0.75rem;
+  background: var(--brandSoft);
+}
+
+.quantityControl button {
+  width: 2.75rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.quantityControl input {
+  width: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  font-weight: 700;
+}
+
+.listStatus {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 0;
+  color: var(--mutedInk);
+  text-align: center;
+}
+
+.secondaryButton {
+  padding: 0 1.25rem;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.primaryButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0 1.25rem;
+  border-radius: 0.875rem;
+  background: var(--brand);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.orderBar {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 0.75rem max(1rem, (100vw - 32rem) / 2) calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+.orderBar .primaryButton {
+  justify-content: space-between;
+  box-shadow: 0 0.5rem 1.5rem rgb(22 25 59 / 25%);
+}
+
+.textButton {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.errorMessage {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.errorMessage:not(:empty) {
+  margin-bottom: 0.75rem;
+}
+
+.orderDialog {
+  width: min(100%, 32rem);
+  max-width: none;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 1.25rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.orderDialog::backdrop {
+  background: rgb(22 25 59 / 60%);
+}
+
+.orderDialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.orderDialog h1 {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+
+.orderEmpty {
+  padding: 1.5rem 0;
+  color: var(--mutedInk);
+}
+
+.orderLines li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.orderDialog footer {
+  position: sticky;
+  bottom: calc(-1rem - env(safe-area-inset-bottom));
+  padding: 0.875rem 0;
+  background: var(--surface);
+}
+
+.orderTotal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.orderTotal strong {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.confirmedOrder {
+  display: grid;
+  justify-items: center;
+  gap: 0.875rem;
+  padding: 1rem 0;
+  text-align: center;
+}
+
+@media (min-width: 40rem) {
+  .orderDialog {
+    margin: auto;
+    border-radius: 1.25rem;
+  }
+}
