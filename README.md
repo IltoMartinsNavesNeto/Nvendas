@@ -31,6 +31,11 @@ npm run build
 - `src/shared`: contratos usados pelos dois lados
 - `docs/politicas`: segurança e privacidade
 
+## Publicar na Vercel
+
+O `vercel.json` publica o site e a API (`api/index.ts`). Configure `PRICE_TABLE_CODE` e `STORE_WHATSAPP_NUMBER` nas variáveis do projeto.
+
 ## Situação
 
-Os produtos ainda são fictícios (`SampleCatalogRepository`) e o pedido não é gravado no Sankhya. A próxima etapa é criar um `CatalogRepository` ligado à base de testes.
+- **Catálogo:** de exemplo por padrão. Com as variáveis `SANKHYA_*` no `.env`, vem da base de testes.
+- **Pedido:** o lançamento e a confirmação no Sankhya são simulados por padrão. Com as variáveis `SANKHYA_*`, o pedido é gravado de verdade na base de testes.

@@ -6,7 +6,7 @@ import {
   type Product,
 } from '../../shared/contracts.ts'
 import { fetchProductsByCodes } from '../apiClient.ts'
-import { readStoredItems, storeItems } from '../orderStorage.ts'
+import { readCart, storeCart } from '../orderStorage.ts'
 
 export interface CartLine {
   product: Product
@@ -37,7 +37,7 @@ export function useCart() {
 
   useEffect(() => {
     let isCurrent = true
-    loadCartLines(readStoredItems('nvendas.cart')).then(
+    loadCartLines(readCart()).then(
       (restoredLines) => {
         if (!isCurrent) return
         setLines((current) => (current.length > 0 ? current : restoredLines))
@@ -52,7 +52,7 @@ export function useCart() {
   }, [])
 
   useEffect(() => {
-    if (isRestored || lines.length > 0) storeItems('nvendas.cart', toOrderItems(lines))
+    if (isRestored || lines.length > 0) storeCart(toOrderItems(lines))
   }, [lines, isRestored])
 
   function changeQuantity(product: Product, requestedQuantity: number) {

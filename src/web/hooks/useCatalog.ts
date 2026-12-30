@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import type { Product } from '../../shared/contracts.ts'
-import { fetchCategories, fetchProducts, getErrorMessage } from '../apiClient.ts'
+import type { Product, StoreInfo } from '../../shared/contracts.ts'
+import { fetchStore, fetchProducts, getErrorMessage } from '../apiClient.ts'
 
 const searchDelayMs = 250
 
 export function useCatalog() {
-  const [categories, setCategories] = useState<string[]>([])
+  const [store, setStore] = useState<StoreInfo>({ categories: [], notice: '' })
   const [products, setProducts] = useState<Product[]>([])
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
@@ -17,7 +17,7 @@ export function useCatalog() {
 
   useEffect(() => {
     // Sem as categorias a busca continua funcionando, então a falha não interrompe a tela.
-    fetchCategories().then(setCategories, () => setCategories([]))
+    fetchStore().then(setStore, () => undefined)
   }, [reloadCount])
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export function useCatalog() {
   }
 
   return {
-    categories,
+    store,
     products,
     search,
     category,

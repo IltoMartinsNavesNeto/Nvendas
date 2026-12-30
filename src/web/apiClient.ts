@@ -1,6 +1,8 @@
-import type { ApiError, ApiErrorCode, OrderConfirmation, OrderRequest, Product, ProductPage } from '../shared/contracts.ts'
+import type { ApiError, ApiErrorCode, OrderConfirmation, OrderRequest, Product, ProductPage, StoreInfo } from '../shared/contracts.ts'
 
 const requestTimeoutMs = 15_000
+// Lançar e confirmar no ERP passa pelas regras da empresa e pode demorar.
+const orderTimeoutMs = 120_000
 
 export class ApiRequestError extends Error {
   readonly code: ApiErrorCode
@@ -11,8 +13,12 @@ export class ApiRequestError extends Error {
   }
 }
 
-async function requestJson<ResponseBody>(url: string, options: RequestInit = {}): Promise<ResponseBody> {
-  const timeoutSignal = AbortSignal.timeout(requestTimeoutMs)
+async function requestJson<ResponseBody>(
+  url: string,
+  options: RequestInit = {},
+  timeoutMs = requestTimeoutMs,
+): Promise<ResponseBody> {
+  const timeoutSignal = AbortSignal.timeout(timeoutMs)
   const signal = options.signal ? AbortSignal.any([options.signal, timeoutSignal]) : timeoutSignal
   const response = await fetch(url, { ...options, signal })
   const body = await response.json()
@@ -20,8 +26,8 @@ async function requestJson<ResponseBody>(url: string, options: RequestInit = {})
   return body
 }
 
-export function fetchCategories(): Promise<string[]> {
-  return requestJson('/api/categories')
+export function fetchStore(): Promise<StoreInfo> {
+  return requestJson('/api/store')
 }
 
 export function fetchProducts(
@@ -40,11 +46,12 @@ export async function fetchProductsByCodes(productCodes: string[]): Promise<Prod
 }
 
 export function createOrder(order: OrderRequest): Promise<OrderConfirmation> {
-  return requestJson('/api/orders', {
+  const options = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(order),
-  })
+  }
+  return requestJson('/api/orders', options, orderTimeoutMs)
 }
 
 export function getErrorMessage(error: unknown): string {

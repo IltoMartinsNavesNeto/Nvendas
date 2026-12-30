@@ -1,17 +1,30 @@
 :root {
-  --ink: #16193b;
-  --mutedInk: #5b5f80;
-  --line: #dcdeea;
-  --surface: #ffffff;
-  --background: #f3f4f9;
+  color-scheme: light dark;
+  --navy: #16193b;
+  --ink: light-dark(#16193b, #f4f4f8);
+  --mutedInk: light-dark(#5b5f80, #a9acc4);
+  --line: light-dark(#dcdeea, #2e303d);
+  --surface: light-dark(#ffffff, #14151c);
+  --background: light-dark(#ffffff, #000000);
   --brand: #ff7a3d;
-  --brandSoft: #ffe6d9;
-  --danger: #b3261e;
+  --brandSoft: light-dark(#ffe6d9, #48281b);
+  --strong: light-dark(#16193b, #f4f4f8);
+  --onStrong: light-dark(#ffffff, #000000);
+  --success: light-dark(#17663a, #7fdca4);
+  --danger: light-dark(#b3261e, #ffb4ab);
   --pageWidth: 64rem;
   color: var(--ink);
   background: var(--background);
   font-family: system-ui, sans-serif;
   line-height: 1.4;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
@@ -40,7 +53,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid #4c63ff;
+  outline: 3px solid light-dark(#4c63ff, #a5b1ff);
   outline-offset: 2px;
 }
 
@@ -70,7 +83,26 @@ h2 {
   display: grid;
   gap: 0.5rem;
   padding: 0.5rem max(1rem, (100vw - var(--pageWidth)) / 2) 0.875rem;
-  background: var(--ink);
+  background: var(--navy);
+}
+
+.headerTop {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.headerTop button {
+  padding: 0 0.5rem;
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.storeNotice {
+  margin-top: 0.875rem;
+  color: var(--mutedInk);
+  font-size: 0.875rem;
 }
 
 .appHeader input {
@@ -90,7 +122,7 @@ h2 {
 .brand {
   display: flex;
   align-items: center;
-  margin-left: -0.375rem;
+  margin: 0 auto 0 -0.375rem;
   color: #ffffff;
   font-size: 1.5rem;
   font-weight: 750;
@@ -120,9 +152,9 @@ main {
 }
 
 .categories button[aria-pressed='true'] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: #ffffff;
+  border-color: var(--strong);
+  background: var(--strong);
+  color: var(--onStrong);
 }
 
 .repeatButton {
@@ -176,8 +208,8 @@ main {
 
 .addButton {
   padding: 0 1rem;
-  background: var(--ink);
-  color: #ffffff;
+  background: var(--strong);
+  color: var(--onStrong);
   font-weight: 600;
 }
 
@@ -234,7 +266,7 @@ main {
   padding: 0 1.25rem;
   border-radius: 0.875rem;
   background: var(--brand);
-  color: var(--ink);
+  color: var(--navy);
   font-size: 1.0625rem;
   font-weight: 700;
   text-decoration: none;
@@ -252,6 +284,9 @@ main {
 }
 
 .textButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -266,7 +301,7 @@ main {
   margin-bottom: 0.75rem;
 }
 
-.orderDialog {
+.bottomDialog {
   width: min(100%, 32rem);
   max-width: none;
   max-height: 92dvh;
@@ -278,28 +313,34 @@ main {
   color: var(--ink);
 }
 
-.orderDialog::backdrop {
+.bottomDialog::backdrop {
   background: rgb(22 25 59 / 60%);
 }
 
-.orderDialog header {
+.bottomDialog header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
 
-.orderDialog h1 {
+.bottomDialog h1 {
   font-size: 1.375rem;
   letter-spacing: -0.02em;
 }
 
-.orderEmpty {
+.dialogEmpty {
   padding: 1.5rem 0;
   color: var(--mutedInk);
 }
 
-.orderLines li {
+.dialogList {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dialogList li {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -308,11 +349,57 @@ main {
   border-bottom: 1px solid var(--line);
 }
 
-.orderDialog footer {
+.bottomDialog footer {
   position: sticky;
   bottom: calc(-1rem - env(safe-area-inset-bottom));
   padding: 0.875rem 0;
   background: var(--surface);
+}
+
+.dialogList p,
+.dialogNote {
+  color: var(--mutedInk);
+  font-size: 0.875rem;
+}
+
+.dialogNote {
+  padding-top: 1rem;
+}
+
+.dialogList .orderStatus {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.dialogList .orderStatus.isConfirmed {
+  color: var(--success);
+}
+
+.orderSteps {
+  display: grid;
+  gap: 0.625rem;
+  width: 100%;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.orderSteps li {
+  position: relative;
+  padding-left: 1.75rem;
+}
+
+.orderSteps li::before {
+  content: '…';
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+}
+
+.orderSteps li.isDone::before {
+  content: '✓';
+  color: var(--success);
 }
 
 .orderTotal {
@@ -336,7 +423,7 @@ main {
 }
 
 @media (min-width: 40rem) {
-  .orderDialog {
+  .bottomDialog {
     margin: auto;
     border-radius: 1.25rem;
   }

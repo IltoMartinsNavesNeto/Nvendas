@@ -1,16 +1,11 @@
 import { fileURLToPath } from 'node:url'
-import { buildServer } from './buildServer.ts'
-import { SampleCatalogRepository } from './catalog/sampleCatalogRepository.ts'
+import fastifyStatic from '@fastify/static'
 import { loadConfig } from './config.ts'
+import { createServer } from './createServer.ts'
 
 const config = loadConfig(process.env)
-const server = await buildServer({
-  catalogRepository: new SampleCatalogRepository(),
-  priceTableCode: config.priceTableCode,
-  storeWhatsappNumber: config.storeWhatsappNumber,
-  staticDirectory: fileURLToPath(new URL('../../dist', import.meta.url)),
-  enableLogs: true,
-})
+const server = await createServer(config)
+await server.register(fastifyStatic, { root: fileURLToPath(new URL('../../dist', import.meta.url)) })
 
 const address = await server.listen({ host: config.host, port: config.port })
-console.log(`Nvendas em ${address}, com produtos de exemplo`)
+console.log(`Nvendas em ${address}, com catálogo ${config.sankhya ? 'da base de testes' : 'de exemplo'}`)

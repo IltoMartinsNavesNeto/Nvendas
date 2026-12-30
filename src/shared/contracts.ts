@@ -27,8 +27,18 @@ export interface OrderRequest {
   items: OrderItemRequest[]
 }
 
+export interface StoreInfo {
+  categories: string[]
+  notice: string
+}
+
+export type OrderStatus = 'confirmed' | 'awaitingConfirmation'
+
 export interface OrderConfirmation {
   orderNumber: string
+  erpOrderNumber: number
+  status: OrderStatus
+  createdAt: string
   totalCents: number
   whatsappUrl: string
 }
@@ -39,6 +49,7 @@ export type ApiErrorCode =
   | 'insufficientStock'
   | 'priceChanged'
   | 'requestKeyReused'
+  | 'erpUnavailable'
   | 'tooManyRequests'
   | 'unexpectedError'
 

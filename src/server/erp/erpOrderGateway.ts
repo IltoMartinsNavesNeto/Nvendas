@@ -1,0 +1,12 @@
+import type { OrderLine } from '../orders/whatsappMessage.ts'
+
+export interface ErpOrder {
+  orderNumber: string
+  lines: OrderLine[]
+}
+
+export interface ErpOrderGateway {
+  /** Lança o pedido e devolve o número único gerado pelo ERP. */
+  launchOrder(order: ErpOrder): Promise<number>
+  confirmOrder(erpOrderNumber: number): Promise<void>
+}

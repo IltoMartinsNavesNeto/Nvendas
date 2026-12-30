@@ -1,61 +1,65 @@
 import { useState } from 'react'
+import type { OrderItemRequest } from '../shared/contracts.ts'
 import { formatCents } from '../shared/money.ts'
 import { getErrorMessage } from './apiClient.ts'
-import { OrderDialog } from './components/OrderDialog.tsx'
+import { AppHeader } from './components/AppHeader.tsx'
+import { BottomDialog } from './components/BottomDialog.tsx'
+import { ConfirmedOrder } from './components/ConfirmedOrder.tsx'
+import { OrderHistory } from './components/OrderHistory.tsx'
+import { OrderReview } from './components/OrderReview.tsx'
 import { ProductCard } from './components/ProductCard.tsx'
-import { useCart } from './hooks/useCart.ts'
+import { toOrderItems, useCart } from './hooks/useCart.ts'
 import { useCatalog } from './hooks/useCatalog.ts'
 import { useCheckout } from './hooks/useCheckout.ts'
-import { readStoredItems } from './orderStorage.ts'
+
+type DialogName = 'order' | 'history'
 
 export function App() {
   const catalog = useCatalog()
   const cart = useCart()
   const checkout = useCheckout(cart)
-  const [isOrderOpen, setIsOrderOpen] = useState(false)
+  const [openDialog, setOpenDialog] = useState<DialogName | null>(null)
   const [repeatErrorMessage, setRepeatErrorMessage] = useState('')
-  const lastOrderItems = readStoredItems('nvendas.lastOrder')
-  const canRepeatOrder = lastOrderItems.length > 0 && cart.lines.length === 0
+  const [lastOrder] = checkout.orders
 
-  async function repeatLastOrder() {
+  async function repeatOrder(items: OrderItemRequest[]) {
     setRepeatErrorMessage('')
     try {
-      const availableLines = await cart.replaceItems(lastOrderItems)
-      if (availableLines.length > 0) setIsOrderOpen(true)
-      else setRepeatErrorMessage('Os produtos do último pedido estão sem estoque.')
+      const newItems = items.filter((item) => !cart.quantitiesByCode.has(item.productCode))
+      const availableLines = await cart.replaceItems([...toOrderItems(cart.lines), ...newItems])
+      if (availableLines.length > 0) setOpenDialog('order')
+      else setRepeatErrorMessage('Os produtos desse pedido estão sem estoque.')
     } catch (error) {
       setRepeatErrorMessage(getErrorMessage(error))
     }
   }
 
-  function closeOrder() {
-    setIsOrderOpen(false)
+  function openHistory() {
+    setRepeatErrorMessage('')
+    setOpenDialog('history')
+  }
+
+  function closeDialog() {
+    if (checkout.isSending) return
+    setOpenDialog(null)
     if (checkout.confirmation) catalog.reload()
     checkout.reset()
   }
 
   return (
     <>
-      <header className="appHeader">
-        <div className="brand">
-          <img src="/logo.svg" alt="" width="40" height="40" />
-          <span>vendas</span>
-          <span className="visuallyHidden">Nvendas</span>
-        </div>
-        <input
-          type="search"
-          aria-label="Buscar produto por nome ou código"
-          placeholder="Nome ou código do produto"
-          maxLength={80}
-          value={catalog.search}
-          onChange={(event) => catalog.changeSearch(event.target.value)}
-        />
-      </header>
+      <AppHeader
+        search={catalog.search}
+        orderCount={checkout.orders.length}
+        onSearchChange={catalog.changeSearch}
+        onOpenOrders={openHistory}
+      />
 
       <main>
         <h1 className="visuallyHidden">Produtos</h1>
+        {catalog.store.notice && <p className="storeNotice">{catalog.store.notice}</p>}
         <nav className="categories" aria-label="Categorias">
-          {['', ...catalog.categories].map((category) => (
+          {['', ...catalog.store.categories].map((category) => (
             <button
               key={category}
               type="button"
@@ -67,13 +71,13 @@ export function App() {
           ))}
         </nav>
 
-        {canRepeatOrder && (
-          <button type="button" className="repeatButton" onClick={repeatLastOrder}>
+        {lastOrder && cart.lines.length === 0 && (
+          <button type="button" className="repeatButton" onClick={() => repeatOrder(lastOrder.items)}>
             Repetir último pedido
           </button>
         )}
         <p className="errorMessage" role="alert">
-          {repeatErrorMessage}
+          {openDialog === null && repeatErrorMessage}
         </p>
 
         <ul className="productList" aria-busy={catalog.isLoading}>
@@ -110,24 +114,38 @@ export function App() {
 
       {cart.lines.length > 0 && (
         <div className="orderBar">
-          <button type="button" className="primaryButton" onClick={() => setIsOrderOpen(true)}>
+          <button type="button" className="primaryButton" onClick={() => setOpenDialog('order')}>
             <span>Ver pedido ({cart.lines.length})</span>
             <strong>{formatCents(cart.totalCents)}</strong>
           </button>
         </div>
       )}
 
-      {isOrderOpen && (
-        <OrderDialog
-          lines={cart.lines}
-          totalCents={cart.totalCents}
-          confirmation={checkout.confirmation}
-          isSending={checkout.isSending}
-          errorMessage={checkout.errorMessage}
-          onQuantityChange={cart.changeQuantity}
-          onSubmit={checkout.submitOrder}
-          onClose={closeOrder}
-        />
+      {openDialog && (
+        <BottomDialog onClose={closeDialog}>
+          {openDialog === 'history' && (
+            <OrderHistory
+              orders={checkout.orders}
+              errorMessage={repeatErrorMessage}
+              onRepeat={repeatOrder}
+              onClose={closeDialog}
+            />
+          )}
+          {openDialog === 'order' && checkout.confirmation && (
+            <ConfirmedOrder confirmation={checkout.confirmation} onClose={closeDialog} />
+          )}
+          {openDialog === 'order' && !checkout.confirmation && (
+            <OrderReview
+              lines={cart.lines}
+              totalCents={cart.totalCents}
+              isSending={checkout.isSending}
+              errorMessage={checkout.errorMessage}
+              onQuantityChange={cart.changeQuantity}
+              onSubmit={checkout.submitOrder}
+              onClose={closeDialog}
+            />
+          )}
+        </BottomDialog>
       )}
     </>
   )
