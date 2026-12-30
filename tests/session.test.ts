@@ -8,6 +8,8 @@ import { LoginAttempts } from '../src/server/auth/loginAttempts.ts'
 import { hashPassword, verifyPassword } from '../src/server/auth/passwordHash.ts'
 import { SessionTokens, sessionDurationSeconds } from '../src/server/auth/sessionTokens.ts'
 import type { User } from '../src/server/auth/userRepository.ts'
+import { loadConfig } from '../src/server/config.ts'
+import { createServer } from '../src/server/createServer.ts'
 import { createPublicServer, createSignedInServer, readSessionCookie } from './testServer.ts'
 
 const password = 'senha-ficticia-1'
@@ -113,6 +115,26 @@ test('nenhuma rota de venda responde sem sessão', async () => {
   ] as const
   assert.deepEqual((await server.inject('/api/session')).json(), { session: null })
   for (const request of requests) assert.equal((await server.inject(request)).statusCode, 401, request.url)
+})
+
+test('usuário configurado entra na demonstração com senha e só vê clientes fictícios', async () => {
+  const demoUser = {
+    login: 'convidado',
+    name: 'Convidado',
+    role: 'seller',
+    customerCodes: ['101', '102'],
+    maxDiscountPercent: 5,
+    passwordHash: await hashPassword(password),
+  }
+  const server = await createServer(loadConfig({ DEMO_USERS: JSON.stringify([demoUser]) }))
+  const accepted = await signIn({ login: 'convidado', password }, server)
+  assert.equal(accepted.statusCode, 200)
+  assert.deepEqual(
+    accepted.json().customers.map(({ code }: { code: string }) => code),
+    ['101', '102'],
+  )
+  assert.equal((await signIn({ login: 'convidado', password: 'errada' }, server)).statusCode, 401)
+  assert.equal((await signIn({ login: 'demo-vendedor', password: 'errada' }, server)).statusCode, 401)
 })
 
 test('entrada sem senha só existe na demonstração', async () => {
