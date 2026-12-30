@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import type { Product } from '../../shared/contracts.ts'
 import type { Catalog } from '../hooks/useCatalog.ts'
 
-const placeholderKeys = [1, 2, 3, 4, 5, 6]
+const placeholderKeys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 interface ProductListProps {
   catalog: Catalog
