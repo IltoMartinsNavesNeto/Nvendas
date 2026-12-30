@@ -3,8 +3,9 @@ import fastifyRateLimit from '@fastify/rate-limit'
 import fastifyStatic from '@fastify/static'
 import fastify, { type FastifyError, type FastifyInstance } from 'fastify'
 import { ZodError } from 'zod'
-import type { ApiError } from '../shared/contracts.ts'
+import type { ApiError, StoreInfo } from '../shared/contracts.ts'
 import type { CatalogRepository } from './catalog/catalogRepository.ts'
+import type { ErpOrderGateway } from './erp/erpOrderGateway.ts'
 import { OrderError } from './orders/orderError.ts'
 import { OrderService } from './orders/orderService.ts'
 import { orderRequestSchema, productCodesSchema, productSearchSchema } from './requestSchemas.ts'
@@ -16,15 +17,18 @@ const ordersPerMinute = 10
 
 interface ServerOptions {
   catalogRepository: CatalogRepository
+  orderGateway: ErpOrderGateway
   priceTableCode: string
   storeWhatsappNumber: string
   staticDirectory?: string
   enableLogs?: boolean
+  trustProxy?: boolean
 }
 
 function toApiError(error: FastifyError | Error): { statusCode: number; body: ApiError } {
   if (error instanceof OrderError) {
-    return { statusCode: 409, body: { code: error.code, message: error.message } }
+    const statusCode = error.code === 'erpUnavailable' ? 503 : 409
+    return { statusCode, body: { code: error.code, message: error.message } }
   }
   const statusCode = 'statusCode' in error ? (error.statusCode ?? 500) : 500
   if (statusCode === 429) {
@@ -37,9 +41,13 @@ function toApiError(error: FastifyError | Error): { statusCode: number; body: Ap
 }
 
 export async function buildServer(options: ServerOptions): Promise<FastifyInstance> {
-  const { catalogRepository, priceTableCode, storeWhatsappNumber } = options
-  const orderService = new OrderService({ catalogRepository, priceTableCode, storeWhatsappNumber })
-  const server = fastify({ bodyLimit: maxBodyBytes, logger: options.enableLogs ? { level: 'warn' } : false })
+  const { catalogRepository, orderGateway, priceTableCode, storeWhatsappNumber } = options
+  const orderService = new OrderService({ catalogRepository, orderGateway, priceTableCode, storeWhatsappNumber })
+  const server = fastify({
+    bodyLimit: maxBodyBytes,
+    logger: options.enableLogs ? { level: 'warn' } : false,
+    trustProxy: options.trustProxy ?? false,
+  })
 
   server.setErrorHandler<FastifyError>((error, _request, reply) => {
     const { statusCode, body } = toApiError(error)
@@ -55,7 +63,10 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   })
   await server.register(fastifyRateLimit, { max: requestsPerMinute, timeWindow: '1 minute' })
 
-  server.get('/api/categories', () => catalogRepository.listCategories())
+  server.get('/api/store', async (): Promise<StoreInfo> => ({
+    categories: await catalogRepository.listCategories(),
+    isSimulation: orderGateway.isSimulation,
+  }))
 
   server.get('/api/products', (request) => {
     const { search, category, page } = productSearchSchema.parse(request.query)
@@ -71,7 +82,7 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
     '/api/orders',
     { config: { rateLimit: { max: ordersPerMinute, timeWindow: '1 minute' } } },
     async (request, reply) => {
-      const confirmation = await orderService.createOrder(orderRequestSchema.parse(request.body))
+      const confirmation = await orderService.placeOrder(orderRequestSchema.parse(request.body))
       return reply.status(201).send(confirmation)
     },
   )

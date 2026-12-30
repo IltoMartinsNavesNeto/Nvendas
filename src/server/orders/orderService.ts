@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto'
 import type { OrderConfirmation, OrderItemRequest, OrderRequest, Product } from '../../shared/contracts.ts'
 import type { CatalogRepository } from '../catalog/catalogRepository.ts'
+import type { ErpOrderGateway } from '../erp/erpOrderGateway.ts'
 import { OrderError } from './orderError.ts'
 import { buildOrderMessage, buildWhatsappUrl, type OrderLine } from './whatsappMessage.ts'
 
@@ -10,11 +11,13 @@ const maxRememberedOrders = 1000
 
 interface RememberedOrder {
   fingerprint: string
-  confirmation: Promise<OrderConfirmation>
+  order?: OrderConfirmation
+  processing?: Promise<OrderConfirmation>
 }
 
 interface OrderServiceOptions {
   catalogRepository: CatalogRepository
+  orderGateway: ErpOrderGateway
   priceTableCode: string
   storeWhatsappNumber: string
 }
@@ -51,48 +54,85 @@ export class OrderService {
     this.options = options
   }
 
-  async createOrder(request: OrderRequest): Promise<OrderConfirmation> {
-    const fingerprint = JSON.stringify([request.expectedTotalCents, request.items])
-    const rememberedOrder = this.rememberedOrders.get(request.requestKey)
-    if (rememberedOrder) {
-      if (rememberedOrder.fingerprint !== fingerprint) {
-        throw new OrderError('requestKeyReused', 'O pedido mudou durante o envio. Tente de novo.')
-      }
-      return rememberedOrder.confirmation
-    }
-
-    const confirmation = this.confirmOrder(request)
-    this.rememberOrder(request.requestKey, { fingerprint, confirmation })
+  async placeOrder(request: OrderRequest): Promise<OrderConfirmation> {
+    const rememberedOrder = this.rememberOrder(request)
+    rememberedOrder.processing ??= this.processOrder(request, rememberedOrder)
     try {
-      return await confirmation
-    } catch (error) {
-      this.rememberedOrders.delete(request.requestKey)
-      throw error
+      return await rememberedOrder.processing
+    } finally {
+      rememberedOrder.processing = undefined
+      if (!rememberedOrder.order) this.rememberedOrders.delete(request.requestKey)
     }
   }
 
-  private async confirmOrder(request: OrderRequest): Promise<OrderConfirmation> {
-    const { catalogRepository, priceTableCode, storeWhatsappNumber } = this.options
-    const productCodes = request.items.map((item) => item.productCode)
-    const products = await catalogRepository.findProductsByCodes(productCodes, priceTableCode)
-    const productsByCode = new Map(products.map((product) => [product.code, product]))
-    const lines = request.items.map((item) => createOrderLine(item, productsByCode.get(item.productCode)))
-    const totalCents = lines.reduce((total, line) => total + line.totalCents, 0)
+  // Lançar e confirmar são passos separados para que repetir o envio não lance o pedido de novo.
+  private async processOrder(request: OrderRequest, rememberedOrder: RememberedOrder): Promise<OrderConfirmation> {
+    rememberedOrder.order ??= await this.launchOrder(request)
+    if (rememberedOrder.order.status === 'awaitingConfirmation') {
+      rememberedOrder.order = await this.confirmOrder(rememberedOrder.order)
+    }
+    return rememberedOrder.order
+  }
 
+  private async launchOrder(request: OrderRequest): Promise<OrderConfirmation> {
+    const lines = await this.createOrderLines(request.items)
+    const totalCents = lines.reduce((total, line) => total + line.totalCents, 0)
     if (totalCents !== request.expectedTotalCents) {
-      throw new OrderError('priceChanged', 'O preço mudou. Confira o novo total antes de fechar.')
+      throw new OrderError('priceChanged', 'O preço mudou. Confira o novo total antes de confirmar.')
     }
 
     const orderNumber = createOrderNumber()
-    const message = buildOrderMessage(orderNumber, lines, totalCents)
-    return { orderNumber, totalCents, whatsappUrl: buildWhatsappUrl(storeWhatsappNumber, message) }
+    const erpOrderNumber = await this.sendToErp(orderNumber, lines)
+    const message = buildOrderMessage(orderNumber, erpOrderNumber, lines, totalCents)
+    return {
+      orderNumber,
+      erpOrderNumber,
+      status: 'awaitingConfirmation',
+      createdAt: new Date().toISOString(),
+      totalCents,
+      whatsappUrl: buildWhatsappUrl(this.options.storeWhatsappNumber, message),
+    }
   }
 
-  private rememberOrder(requestKey: string, order: RememberedOrder): void {
+  private async createOrderLines(items: OrderItemRequest[]): Promise<OrderLine[]> {
+    const { catalogRepository, priceTableCode } = this.options
+    const productCodes = items.map((item) => item.productCode)
+    const products = await catalogRepository.findProductsByCodes(productCodes, priceTableCode)
+    const productsByCode = new Map(products.map((product) => [product.code, product]))
+    return items.map((item) => createOrderLine(item, productsByCode.get(item.productCode)))
+  }
+
+  private async sendToErp(orderNumber: string, lines: OrderLine[]): Promise<number> {
+    try {
+      return await this.options.orderGateway.launchOrder({ orderNumber, lines })
+    } catch {
+      throw new OrderError('erpUnavailable', 'O Sankhya não respondeu. Seu carrinho continua salvo.')
+    }
+  }
+
+  private async confirmOrder(order: OrderConfirmation): Promise<OrderConfirmation> {
+    try {
+      await this.options.orderGateway.confirmOrder(order.erpOrderNumber)
+      return { ...order, status: 'confirmed' }
+    } catch {
+      return order
+    }
+  }
+
+  private rememberOrder(request: OrderRequest): RememberedOrder {
+    const fingerprint = JSON.stringify([request.expectedTotalCents, request.items])
+    const existingOrder = this.rememberedOrders.get(request.requestKey)
+    if (existingOrder) {
+      if (existingOrder.fingerprint === fingerprint) return existingOrder
+      throw new OrderError('requestKeyReused', 'O pedido mudou durante o envio. Tente de novo.')
+    }
+
     if (this.rememberedOrders.size >= maxRememberedOrders) {
       const oldestKey = this.rememberedOrders.keys().next().value
       if (oldestKey) this.rememberedOrders.delete(oldestKey)
     }
-    this.rememberedOrders.set(requestKey, order)
+    const rememberedOrder: RememberedOrder = { fingerprint }
+    this.rememberedOrders.set(request.requestKey, rememberedOrder)
+    return rememberedOrder
   }
 }

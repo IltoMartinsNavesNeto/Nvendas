@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { OrderConfirmation } from '../../shared/contracts.ts'
 import { ApiRequestError, createOrder, getErrorMessage } from '../apiClient.ts'
-import { storeItems } from '../orderStorage.ts'
+import { readOrders, saveOrder } from '../orderStorage.ts'
 import { toOrderItems, type useCart } from './useCart.ts'
 
 interface CheckoutAttempt {
@@ -15,6 +15,7 @@ function createRequestKey(): string {
 }
 
 export function useCheckout(cart: ReturnType<typeof useCart>) {
+  const [orders, setOrders] = useState(readOrders)
   const [confirmation, setConfirmation] = useState<OrderConfirmation | null>(null)
   const [isSending, setIsSending] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -33,8 +34,9 @@ export function useCheckout(cart: ReturnType<typeof useCart>) {
     setIsSending(true)
     setErrorMessage('')
     try {
-      setConfirmation(await createOrder({ requestKey, expectedTotalCents: cart.totalCents, items }))
-      storeItems('nvendas.lastOrder', items)
+      const order = await createOrder({ requestKey, expectedTotalCents: cart.totalCents, items })
+      setConfirmation(order)
+      setOrders(saveOrder(order, items))
       attemptRef.current = null
       cart.clearCart()
     } catch (error) {
@@ -50,5 +52,5 @@ export function useCheckout(cart: ReturnType<typeof useCart>) {
     setErrorMessage('')
   }
 
-  return { confirmation, isSending, errorMessage, submitOrder, reset }
+  return { orders, confirmation, isSending, errorMessage, submitOrder, reset }
 }

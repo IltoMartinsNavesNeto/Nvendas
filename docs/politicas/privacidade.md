@@ -7,9 +7,10 @@ Referência: Guia Seguro, controles LEG e SEC-006.
 
 | Dado | Finalidade | Onde fica | Prazo |
 | --- | --- | --- | --- |
-| Carrinho e último pedido | Continuar ou repetir a compra | Só no aparelho do cliente | Até o cliente limpar |
+| Carrinho, pedidos e tema | Continuar, consultar ou repetir a compra | Só no aparelho do cliente | Últimos 30 pedidos, até o cliente limpar |
 | Itens e total do pedido | Gerar a mensagem de venda | Memória do servidor | Até reiniciar o servidor |
 | Endereço IP | Limitar abuso | Memória do servidor | Um minuto |
+| Endereço IP e dados da conexão | Hospedar o site | Vercel, possivelmente fora do Brasil | Conforme a Vercel |
 
 O site não pede nome, telefone, documento ou endereço, e não usa cookies nem ferramentas de rastreamento. A conversa no WhatsApp segue os termos do próprio WhatsApp.
 
@@ -23,5 +24,5 @@ O site não pede nome, telefone, documento ou endereço, e não usa cookies nem 
 ## Antes de publicar
 
 - Definir o controlador dos dados e o canal de privacidade (LEG-009).
-- Revisar o uso da API oficial do WhatsApp e a transferência internacional (LEG-007, LEG-016).
+- Revisar a hospedagem na Vercel, o uso da API oficial do WhatsApp e a transferência internacional (LEG-007, LEG-016).
 - Publicar o aviso de privacidade no site (LEG-001).

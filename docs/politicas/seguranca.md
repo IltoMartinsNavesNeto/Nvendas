@@ -27,13 +27,15 @@ Risco **crítico**: o site fica exposto à internet e afeta diretamente o client
 | --- | --- | --- |
 | Alterar o preço pelo navegador | Servidor recalcula o total e recusa divergência | Teste `priceChanged` |
 | Vender sem estoque | Servidor confere a quantidade ao fechar | Teste `insufficientStock` |
-| Pedido duplicado por toque repetido | Chave única por tentativa | Teste de repetição |
+| Pedido duplicado por toque repetido | Chave única por tentativa; confirmar de novo não lança de novo | Testes de repetição e de falha na confirmação |
 | Robôs e abuso da API | Limite de requisições por IP | Teste de limite |
 | Texto malicioso na tela | React escapa o texto e a CSP bloqueia script externo | Teste de cabeçalhos |
 | Vazar acesso ao ERP | Só o servidor conhece a credencial | Revisão do pacote do site |
 
 ## Pendências
 
+- Antes do Sankhya real: guardar a chave do pedido em banco ou no próprio ERP. Hoje ela fica na memória e se perde ao reiniciar.
+- Na Vercel, o limite por IP vale por instância. Antes de abrir ao público, usar um limite compartilhado (SEC-005).
 - Login do cliente e autorização por cliente (SEC-002, SEC-003).
 - Proteção da branch `main` e segunda revisão (GIT-007). Os commits já são assinados (GIT-003).
 - Responsável e canal para relatar falhas (SEC-013).

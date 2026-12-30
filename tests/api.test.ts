@@ -3,11 +3,14 @@ import { test } from 'node:test'
 import type { Product } from '../src/shared/contracts.ts'
 import { buildServer } from '../src/server/buildServer.ts'
 import { SampleCatalogRepository } from '../src/server/catalog/sampleCatalogRepository.ts'
+import type { ErpOrder } from '../src/server/erp/erpOrderGateway.ts'
+import { SimulatedOrderGateway } from '../src/server/erp/simulatedOrderGateway.ts'
 import { loadConfig } from '../src/server/config.ts'
 
-function createTestServer(priceTableCode = 'varejo') {
+function createTestServer(priceTableCode = 'varejo', orderGateway = new SimulatedOrderGateway()) {
   return buildServer({
     catalogRepository: new SampleCatalogRepository(),
+    orderGateway,
     priceTableCode,
     storeWhatsappNumber: '5500000000000',
   })
@@ -39,9 +42,10 @@ test('pagina o catálogo sem repetir produtos', async () => {
   const server = await createTestServer()
   const firstPage = (await server.inject('/api/products')).json()
   const secondPage = (await server.inject('/api/products?page=2')).json()
-  const codes = [...firstPage.products, ...secondPage.products].map((product: Product) => product.code)
+  const lastPage = (await server.inject('/api/products?page=3')).json()
+  const codes = [...firstPage.products, ...secondPage.products, ...lastPage.products].map((product: Product) => product.code)
   assert.equal(firstPage.hasNextPage, true)
-  assert.equal(secondPage.hasNextPage, false)
+  assert.equal(lastPage.hasNextPage, false)
   assert.equal(new Set(codes).size, firstPage.totalProducts)
 })
 
@@ -52,12 +56,14 @@ test('servidor aplica a tabela de preço configurada', async () => {
   assert.equal('pricesByTable' in product, false)
 })
 
-test('fecha o pedido e monta a mensagem do WhatsApp', async () => {
+test('lança, confirma e monta a mensagem do WhatsApp', async () => {
   const response = await postOrder(createOrderPayload())
-  const { orderNumber, totalCents, whatsappUrl } = response.json()
+  const { orderNumber, erpOrderNumber, status, totalCents, whatsappUrl } = response.json()
   const message = new URL(whatsappUrl).searchParams.get('text') ?? ''
   assert.equal(response.statusCode, 201)
+  assert.equal(status, 'confirmed')
   assert.equal(totalCents, 17980)
+  assert.ok(message.includes(String(erpOrderNumber)))
   assert.ok(whatsappUrl.startsWith('https://wa.me/5500000000000?'))
   assert.ok(message.includes(orderNumber) && message.includes('Filtro de óleo do motor'))
 })
@@ -110,6 +116,7 @@ const invalidPayloads = [
 test('recusa entradas inválidas sem expor detalhes', async () => {
   const server = await buildServer({
     catalogRepository: new SampleCatalogRepository(),
+    orderGateway: new SimulatedOrderGateway(),
     priceTableCode: 'varejo',
     storeWhatsappNumber: '',
   })
@@ -131,7 +138,7 @@ test('limita a quantidade de pedidos por minuto', async () => {
 })
 
 test('envia política de conteúdo sem código embutido', async () => {
-  const response = await (await createTestServer()).inject('/api/categories')
+  const response = await (await createTestServer()).inject('/api/store')
   const contentPolicy = String(response.headers['content-security-policy'])
   assert.ok(contentPolicy.includes("script-src 'self'"))
   assert.equal(contentPolicy.includes('unsafe-inline'), false)
@@ -139,4 +146,47 @@ test('envia política de conteúdo sem código embutido', async () => {
 
 test('configuração recusa número de WhatsApp inválido', () => {
   assert.throws(() => loadConfig({ STORE_WHATSAPP_NUMBER: '+55 (62) 9' }))
+})
+
+class UnstableOrderGateway extends SimulatedOrderGateway {
+  launchCount = 0
+  remainingLaunchFailures: number
+  remainingConfirmationFailures: number
+
+  constructor(launchFailures: number, confirmationFailures: number) {
+    super()
+    this.remainingLaunchFailures = launchFailures
+    this.remainingConfirmationFailures = confirmationFailures
+  }
+
+  override async launchOrder(order: ErpOrder): Promise<number> {
+    if (this.remainingLaunchFailures-- > 0) throw new Error('falha interna do ERP')
+    this.launchCount += 1
+    return super.launchOrder(order)
+  }
+
+  override async confirmOrder(erpOrderNumber: number): Promise<void> {
+    if (this.remainingConfirmationFailures-- > 0) throw new Error('falha interna do ERP')
+    return super.confirmOrder(erpOrderNumber)
+  }
+}
+
+test('falha no lançamento não expõe detalhes e permite tentar de novo', async () => {
+  const server = await createTestServer('varejo', new UnstableOrderGateway(1, 0))
+  const failedResponse = await postOrder(createOrderPayload(), server)
+  const retriedResponse = await postOrder(createOrderPayload(), server)
+  assert.equal(failedResponse.statusCode, 503)
+  assert.equal(failedResponse.body.includes('falha interna'), false)
+  assert.equal(retriedResponse.json().status, 'confirmed')
+})
+
+test('falha na confirmação mantém o pedido e não lança outro', async () => {
+  const orderGateway = new UnstableOrderGateway(0, 1)
+  const server = await createTestServer('varejo', orderGateway)
+  const pendingOrder = (await postOrder(createOrderPayload(), server)).json()
+  const confirmedOrder = (await postOrder(createOrderPayload(), server)).json()
+  assert.equal(pendingOrder.status, 'awaitingConfirmation')
+  assert.equal(confirmedOrder.status, 'confirmed')
+  assert.equal(confirmedOrder.erpOrderNumber, pendingOrder.erpOrderNumber)
+  assert.equal(orderGateway.launchCount, 1)
 })

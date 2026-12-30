@@ -1,4 +1,4 @@
-import type { ApiError, ApiErrorCode, OrderConfirmation, OrderRequest, Product, ProductPage } from '../shared/contracts.ts'
+import type { ApiError, ApiErrorCode, OrderConfirmation, OrderRequest, Product, ProductPage, StoreInfo } from '../shared/contracts.ts'
 
 const requestTimeoutMs = 15_000
 
@@ -20,8 +20,8 @@ async function requestJson<ResponseBody>(url: string, options: RequestInit = {})
   return body
 }
 
-export function fetchCategories(): Promise<string[]> {
-  return requestJson('/api/categories')
+export function fetchStore(): Promise<StoreInfo> {
+  return requestJson('/api/store')
 }
 
 export function fetchProducts(
