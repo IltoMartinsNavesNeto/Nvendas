@@ -1,21 +1,23 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { OrderItemRequest } from '../shared/contracts.ts'
-import { formatCents } from '../shared/money.ts'
 import { getErrorMessage } from './apiClient.ts'
 import { AppHeader } from './components/AppHeader.tsx'
 import { BottomDialog } from './components/BottomDialog.tsx'
 import { ConfirmedOrder } from './components/ConfirmedOrder.tsx'
 import { OrderHistory } from './components/OrderHistory.tsx'
 import { OrderReview } from './components/OrderReview.tsx'
-import { ProductCard } from './components/ProductCard.tsx'
 import { toOrderItems, useCart } from './hooks/useCart.ts'
-import { useCatalog } from './hooks/useCatalog.ts'
 import { useCheckout } from './hooks/useCheckout.ts'
+import { openScreen, useScreen } from './hooks/useScreen.ts'
+import { useStore } from './hooks/useStore.ts'
+import { HomeScreen } from './screens/HomeScreen.tsx'
+import { SellScreen } from './screens/SellScreen.tsx'
 
 type DialogName = 'order' | 'history'
 
 export function App() {
-  const catalog = useCatalog()
+  const screenName = useScreen()
+  const store = useStore()
   const cart = useCart()
   const checkout = useCheckout(cart)
   const [openDialog, setOpenDialog] = useState<DialogName | null>(null)
@@ -42,83 +44,50 @@ export function App() {
   function closeDialog() {
     if (checkout.isSending) return
     setOpenDialog(null)
-    if (checkout.confirmation) catalog.reload()
     checkout.reset()
+  }
+
+  function continueSelling() {
+    closeDialog()
+    openScreen('sell')
+  }
+
+  function renderHeader(children?: ReactNode) {
+    return (
+      <AppHeader orderCount={checkout.orders.length} onOpenOrders={openHistory}>
+        {children}
+      </AppHeader>
+    )
   }
 
   return (
     <>
-      <AppHeader
-        search={catalog.search}
-        orderCount={checkout.orders.length}
-        onSearchChange={catalog.changeSearch}
-        onOpenOrders={openHistory}
-      />
-
-      <main>
-        <h1 className="visuallyHidden">Produtos</h1>
-        {catalog.store.notice && <p className="storeNotice">{catalog.store.notice}</p>}
-        <nav className="categories" aria-label="Categorias">
-          {['', ...catalog.store.categories].map((category) => (
-            <button
-              key={category}
-              type="button"
-              aria-pressed={catalog.category === category}
-              onClick={() => catalog.changeCategory(category)}
-            >
-              {category || 'Todos'}
-            </button>
-          ))}
-        </nav>
-
-        {lastOrder && cart.lines.length === 0 && (
-          <button type="button" className="repeatButton" onClick={() => repeatOrder(lastOrder.items)}>
-            Repetir último pedido
-          </button>
-        )}
-        <p className="errorMessage" role="alert">
-          {openDialog === null && repeatErrorMessage}
-        </p>
-
-        <ul className="productList" aria-busy={catalog.isLoading}>
-          {catalog.products.map((product) => (
-            <ProductCard
-              key={product.code}
-              product={product}
-              quantity={cart.quantitiesByCode.get(product.code) ?? 0}
-              onQuantityChange={cart.changeQuantity}
-            />
-          ))}
-        </ul>
-
-        <div className="listStatus" role="status">
-          {catalog.isLoading && <p>Carregando produtos…</p>}
-          {catalog.errorMessage && (
-            <>
-              <p>{catalog.errorMessage}</p>
-              <button type="button" className="secondaryButton" onClick={catalog.reload}>
-                Tentar de novo
-              </button>
-            </>
-          )}
-          {!catalog.isLoading && !catalog.errorMessage && catalog.products.length === 0 && (
-            <p>Nenhum produto encontrado. Tente outro nome ou o código.</p>
-          )}
-          {!catalog.isLoading && !catalog.errorMessage && catalog.hasNextPage && (
-            <button type="button" className="secondaryButton" onClick={catalog.loadNextPage}>
-              Mostrar mais produtos
-            </button>
-          )}
-        </div>
-      </main>
-
-      {cart.lines.length > 0 && (
-        <div className="orderBar">
-          <button type="button" className="primaryButton" onClick={() => setOpenDialog('order')}>
-            <span>Ver pedido ({cart.lines.length})</span>
-            <strong>{formatCents(cart.totalCents)}</strong>
-          </button>
-        </div>
+      {screenName === 'home' && (
+        <>
+          {renderHeader()}
+          <HomeScreen
+            notice={store.notice}
+            cartItemCount={cart.lines.length}
+            cartTotalCents={cart.totalCents}
+            orderCount={checkout.orders.length}
+            onOpenCart={() => setOpenDialog('order')}
+            onOpenOrders={openHistory}
+          />
+        </>
+      )}
+      {screenName === 'sell' && (
+        <SellScreen
+          // Cada venda muda o estoque, então a tela recomeça e lê os produtos de novo.
+          key={checkout.finishedOrderCount}
+          categories={store.categories}
+          notice={store.notice}
+          cart={cart}
+          canRepeatOrder={lastOrder !== undefined && cart.lines.length === 0}
+          repeatErrorMessage={openDialog === null ? repeatErrorMessage : ''}
+          renderHeader={renderHeader}
+          onRepeatOrder={() => lastOrder && repeatOrder(lastOrder.items)}
+          onOpenCart={() => setOpenDialog('order')}
+        />
       )}
 
       {openDialog && (
@@ -132,7 +101,7 @@ export function App() {
             />
           )}
           {openDialog === 'order' && checkout.confirmation && (
-            <ConfirmedOrder confirmation={checkout.confirmation} onClose={closeDialog} />
+            <ConfirmedOrder confirmation={checkout.confirmation} onClose={continueSelling} />
           )}
           {openDialog === 'order' && !checkout.confirmation && (
             <OrderReview
@@ -142,7 +111,7 @@ export function App() {
               errorMessage={checkout.errorMessage}
               onQuantityChange={cart.changeQuantity}
               onSubmit={checkout.submitOrder}
-              onClose={closeDialog}
+              onClose={continueSelling}
             />
           )}
         </BottomDialog>

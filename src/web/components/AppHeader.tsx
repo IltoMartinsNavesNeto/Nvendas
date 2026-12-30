@@ -1,14 +1,14 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { getScreenLink } from '../hooks/useScreen.ts'
 import { chooseTheme, getCurrentTheme } from '../theme.ts'
 
 interface AppHeaderProps {
-  search: string
   orderCount: number
-  onSearchChange: (search: string) => void
   onOpenOrders: () => void
+  children?: ReactNode
 }
 
-export function AppHeader({ search, orderCount, onSearchChange, onOpenOrders }: AppHeaderProps) {
+export function AppHeader({ orderCount, onOpenOrders, children }: AppHeaderProps) {
   const [theme, setTheme] = useState(getCurrentTheme)
   const nextTheme = theme === 'dark' ? 'light' : 'dark'
 
@@ -20,11 +20,10 @@ export function AppHeader({ search, orderCount, onSearchChange, onOpenOrders }: 
   return (
     <header className="appHeader">
       <div className="headerTop">
-        <div className="brand">
+        <a className="brand" href={getScreenLink('home')} aria-label="Nvendas, ir para o início">
           <img src="/logo.svg" alt="" width="40" height="40" />
           <span aria-hidden="true">vendas</span>
-          <span className="visuallyHidden">Nvendas</span>
-        </div>
+        </a>
         <button
           type="button"
           className="themeButton"
@@ -37,14 +36,7 @@ export function AppHeader({ search, orderCount, onSearchChange, onOpenOrders }: 
           Pedidos{orderCount > 0 && ` (${orderCount})`}
         </button>
       </div>
-      <input
-        type="search"
-        aria-label="Buscar produto por nome ou código"
-        placeholder="Nome ou código do produto"
-        maxLength={80}
-        value={search}
-        onChange={(event) => onSearchChange(event.target.value)}
-      />
+      {children}
     </header>
   )
 }

@@ -26,7 +26,7 @@ npm run build
 
 ## Organização
 
-- `src/web`: site do cliente
+- `src/web`: site do cliente, com uma tela por arquivo em `screens`
 - `src/server`: API, regras do pedido e fonte de produtos
 - `src/shared`: contratos usados pelos dois lados
 - `docs/politicas`: segurança e privacidade
