@@ -25,23 +25,27 @@ function HomeLink({ screenName, icon, title, children }: HomeLinkProps) {
 }
 
 interface HomeScreenProps {
+  isSeller: boolean
+  customerBar: ReactNode
   notice: string
   cartItemCount: number
   cartTotalCents: number
   orderCount: number
 }
 
-export function HomeScreen({ notice, cartItemCount, cartTotalCents, orderCount }: HomeScreenProps) {
+export function HomeScreen(props: HomeScreenProps) {
+  const { isSeller, customerBar, notice, cartItemCount, cartTotalCents, orderCount } = props
   const hasCart = cartItemCount > 0
   return (
     <>
-      <h1 className="homeTitle">Venda em poucos toques.</h1>
+      <h1 className="homeTitle">{isSeller ? 'Venda' : 'Compre'} em poucos toques.</h1>
       {notice && <p className="storeNotice">{notice}</p>}
+      {customerBar}
       <div className="homeLayout">
         <a className="homeHero" href={getScreenLink(hasCart ? 'cart' : 'sell')}>
           <Logo />
           <span>
-            <strong>{hasCart ? 'Continuar pedido' : 'Nova venda'}</strong>
+            <strong>{hasCart ? 'Continuar pedido' : isSeller ? 'Nova venda' : 'Nova compra'}</strong>
             <small>
               {hasCart
                 ? `${cartItemCount === 1 ? '1 produto' : `${cartItemCount} produtos`}, ${formatCents(cartTotalCents)}`

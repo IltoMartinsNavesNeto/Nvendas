@@ -22,10 +22,10 @@ export function ProductsScreen(props: ProductsScreenProps) {
   return (
     <>
       <h1>Produtos e preços</h1>
-      <div className="catalogTools">
+      <div className={priceTables.length > 1 ? 'catalogTools' : undefined}>
         <ProductSearch search={catalog.search} onChange={catalog.changeSearch} />
-        {priceTables.length > 0 && (
-          <label className="priceTableField">
+        {priceTables.length > 1 && (
+          <label className="selectField">
             <span>Tabela de preço</span>
             <select
               value={selectedTable || orderPriceTableCode}

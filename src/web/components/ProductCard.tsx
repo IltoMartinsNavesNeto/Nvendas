@@ -16,6 +16,7 @@ export function ProductCard({ product, quantity, onQuantityChange }: ProductCard
         <p>
           Cód. {product.code}
           {product.stockQuantity > 0 && ` · ${product.stockQuantity} em estoque`}
+          {product.quantityStep > 1 && ` · de ${product.quantityStep} em ${product.quantityStep}`}
         </p>
       </div>
       <div className="productPurchase">

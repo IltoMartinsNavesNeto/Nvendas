@@ -4,5 +4,7 @@ dist/
 .env.*
 !.env.example
 *.log
+# Usuários e hashes de senha
+data/
 .claude/settings.local.json
 .vercel/

@@ -1,3 +1,5 @@
+import type { Session } from '../../shared/contracts.ts'
+import { AccountPanel } from '../components/AccountPanel.tsx'
 import { ClearOrders } from '../components/ClearOrders.tsx'
 import type { IconName } from '../components/Icon.tsx'
 import { OptionGroup } from '../components/OptionGroup.tsx'
@@ -15,16 +17,20 @@ const textSizeOptions: { value: TextSize; label: string }[] = [
 ]
 
 interface SettingsScreenProps {
+  session: Session
+  onSignOut: () => Promise<void>
   preferences: Preferences
   orderCount: number
   onChange: (changes: Partial<Preferences>) => void
   onClearOrders: () => void
 }
 
-export function SettingsScreen({ preferences, orderCount, onChange, onClearOrders }: SettingsScreenProps) {
+export function SettingsScreen(props: SettingsScreenProps) {
+  const { session, preferences, orderCount, onSignOut, onChange, onClearOrders } = props
   return (
     <>
       <h1>Ajustes</h1>
+      <AccountPanel session={session} onSignOut={onSignOut} />
       <div className="settingsLayout">
         <OptionGroup
           title="Fundo"

@@ -10,7 +10,9 @@ import { useCatalog } from '../hooks/useCatalog.ts'
 import { getScreenLink } from '../hooks/useScreen.ts'
 
 interface SellScreenProps {
+  isSeller: boolean
   notice: string
+  customerBar: ReactNode
   hideOutOfStock: boolean
   cart: Cart
   /** Em telas largas o pedido fica ao lado dos produtos. */
@@ -21,14 +23,16 @@ interface SellScreenProps {
 }
 
 export function SellScreen(props: SellScreenProps) {
-  const { notice, hideOutOfStock, cart, orderPanel, canRepeatOrder, repeatErrorMessage, onRepeatOrder } = props
+  const { isSeller, notice, customerBar, hideOutOfStock, cart, orderPanel } = props
+  const { canRepeatOrder, repeatErrorMessage, onRepeatOrder } = props
   const catalog = useCatalog({ onlyInStock: hideOutOfStock })
 
   return (
     <div className={orderPanel ? 'sellLayout hasPanel' : 'sellLayout'}>
       <div className="sellCatalog">
-        <h1>Vender</h1>
+        <h1>{isSeller ? 'Vender' : 'Comprar'}</h1>
         {notice && <p className="storeNotice">{notice}</p>}
+        {customerBar}
         <ProductSearch search={catalog.search} onChange={catalog.changeSearch} />
         <CategoryFilter
           categories={catalog.categories}

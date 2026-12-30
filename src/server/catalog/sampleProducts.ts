@@ -11,6 +11,7 @@ export interface SampleProduct {
   category: string
   unit: string
   stockQuantity: number
+  quantityStep: number
   pricesByTable: Record<string, number>
 }
 
@@ -22,6 +23,7 @@ function sampleProduct(
   stockQuantity: number,
   retailCents: number,
   wholesaleCents: number,
+  quantityStep = 1,
 ): SampleProduct {
   return {
     code,
@@ -29,6 +31,7 @@ function sampleProduct(
     category,
     unit,
     stockQuantity,
+    quantityStep,
     pricesByTable: { varejo: retailCents, atacado: wholesaleCents },
   }
 }
@@ -47,12 +50,12 @@ export const sampleProducts: SampleProduct[] = [
   sampleProduct('2004', 'Fluido de arrefecimento, 5 litros', 'Lubrificantes', 'galão', 60, 9490, 8490),
   sampleProduct('2005', 'Óleo de transmissão, 20 litros', 'Lubrificantes', 'balde', 8, 61900, 56900),
   sampleProduct('3001', 'Correia do alternador', 'Motor', 'un', 18, 13900, 12400),
-  sampleProduct('3002', 'Vela aquecedora', 'Motor', 'un', 80, 7650, 6890),
+  sampleProduct('3002', 'Vela aquecedora', 'Motor', 'un', 80, 7650, 6890, 4),
   sampleProduct('3003', 'Bomba de água', 'Motor', 'un', 4, 68900, 63900),
   sampleProduct('3004', 'Válvula termostática', 'Motor', 'un', 11, 21500, 19200),
   sampleProduct('3005', 'Jogo de juntas do motor', 'Motor', 'jogo', 2, 189000, 174000),
   sampleProduct('4001', 'Dente de caçamba', 'Caçamba', 'un', 120, 15900, 13900),
-  sampleProduct('4002', 'Pino trava do dente', 'Caçamba', 'un', 240, 1890, 1590),
+  sampleProduct('4002', 'Pino trava do dente', 'Caçamba', 'un', 240, 1890, 1590, 10),
   sampleProduct('4003', 'Lâmina de corte lateral', 'Caçamba', 'un', 6, 89900, 82900),
   sampleProduct('4004', 'Pino da caçamba', 'Caçamba', 'un', 16, 48700, 44500),
   sampleProduct('4005', 'Bucha do braço', 'Caçamba', 'un', 0, 32900, 29900),
@@ -63,5 +66,5 @@ export const sampleProducts: SampleProduct[] = [
   sampleProduct('6001', 'Rolete inferior', 'Material rodante', 'un', 20, 78900, 72900),
   sampleProduct('6002', 'Rolete superior', 'Material rodante', 'un', 10, 59900, 54900),
   sampleProduct('6003', 'Roda guia', 'Material rodante', 'un', 3, 349000, 324000),
-  sampleProduct('6004', 'Parafuso de sapata com porca', 'Material rodante', 'un', 600, 1290, 1090),
+  sampleProduct('6004', 'Parafuso de sapata com porca', 'Material rodante', 'un', 600, 1290, 1090, 50),
 ]

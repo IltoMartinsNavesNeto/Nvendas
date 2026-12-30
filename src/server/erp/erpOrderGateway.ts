@@ -1,8 +1,13 @@
-import type { OrderLine } from '../orders/whatsappMessage.ts'
+import type { OrderLine } from '../orders/orderSummary.ts'
 
 export interface ErpOrder {
   orderNumber: string
+  customerCode: string
   lines: OrderLine[]
+  discountCents: number
+  deliveryFeeCents: number
+  purchaseNumber: string
+  notes: string
 }
 
 export interface ErpOrderGateway {

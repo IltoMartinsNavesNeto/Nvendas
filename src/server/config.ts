@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { PriceTable } from '../shared/contracts.ts'
+import type { CompanyInfo, PriceTable } from '../shared/contracts.ts'
 
 const integerCodeSchema = z.coerce.number().int().nonnegative()
 
@@ -15,9 +15,16 @@ const environmentSchema = z.object({
     .string()
     .regex(/^(\d{12,13})?$/, 'Use país, DDD e número, só com dígitos')
     .default(''),
+  COMPANY_NAME: z.string().max(120).default(''),
+  COMPANY_DOCUMENT: z.string().max(20).default(''),
+  COMPANY_ADDRESS: z.string().max(200).default(''),
+  COMPANY_EMAIL: z.union([z.literal(''), z.email()]).default(''),
+  MINIMUM_ORDER_CENTS: z.coerce.number().int().nonnegative().default(0),
+  USERS_FILE: z.string().min(1).default('data/users.json'),
+  SESSION_SECRET: z.union([z.literal(''), z.string().min(32, 'Use pelo menos 32 caracteres')]).default(''),
 })
 
-// Sem login de cliente no site, só a base de testes pode ser usada.
+// Até a aprovação para produção, só a base de testes pode ser usada.
 const sankhyaSchema = z.object({
   SANKHYA_BASE_URL: z.url().refine((url) => new URL(url).hostname.split(/[.-]/).includes('teste'), {
     message: 'Use a base de testes do Sankhya',
@@ -26,9 +33,9 @@ const sankhyaSchema = z.object({
   SANKHYA_PASSWORD: z.string().min(1),
   SANKHYA_COMPANY_CODE: integerCodeSchema,
   SANKHYA_STOCK_LOCATION_CODE: integerCodeSchema,
-  SANKHYA_PARTNER_CODE: integerCodeSchema,
   SANKHYA_OPERATION_CODE: integerCodeSchema,
   SANKHYA_NEGOTIATION_CODE: integerCodeSchema,
+  SANKHYA_NEGOTIATION_NAME: z.string().trim().min(1).max(60).default('Condição combinada com a loja'),
   SANKHYA_NATURE_CODE: integerCodeSchema,
   SANKHYA_COST_CENTER_CODE: integerCodeSchema,
   SANKHYA_SELLER_CODE: integerCodeSchema,
@@ -40,9 +47,9 @@ export interface SankhyaConfig {
   password: string
   companyCode: number
   stockLocationCode: number
-  partnerCode: number
   operationCode: number
   negotiationCode: number
+  negotiationName: string
   natureCode: number
   costCenterCode: number
   sellerCode: number
@@ -53,7 +60,10 @@ export interface AppConfig {
   port: number
   priceTableCode: string
   priceTables: PriceTable[]
-  storeWhatsappNumber: string
+  company: CompanyInfo
+  minimumOrderCents: number
+  usersFile: string
+  sessionSecret: string
   sankhya: SankhyaConfig | null
 }
 
@@ -66,9 +76,9 @@ function loadSankhyaConfig(environment: NodeJS.ProcessEnv): SankhyaConfig | null
     password: values.SANKHYA_PASSWORD,
     companyCode: values.SANKHYA_COMPANY_CODE,
     stockLocationCode: values.SANKHYA_STOCK_LOCATION_CODE,
-    partnerCode: values.SANKHYA_PARTNER_CODE,
     operationCode: values.SANKHYA_OPERATION_CODE,
     negotiationCode: values.SANKHYA_NEGOTIATION_CODE,
+    negotiationName: values.SANKHYA_NEGOTIATION_NAME,
     natureCode: values.SANKHYA_NATURE_CODE,
     costCenterCode: values.SANKHYA_COST_CENTER_CODE,
     sellerCode: values.SANKHYA_SELLER_CODE,
@@ -96,7 +106,16 @@ export function loadConfig(environment: NodeJS.ProcessEnv): AppConfig {
     port: values.PORT,
     priceTableCode: values.PRICE_TABLE_CODE,
     priceTables,
-    storeWhatsappNumber: values.STORE_WHATSAPP_NUMBER,
+    company: {
+      name: values.COMPANY_NAME,
+      document: values.COMPANY_DOCUMENT,
+      address: values.COMPANY_ADDRESS,
+      email: values.COMPANY_EMAIL,
+      whatsappNumber: values.STORE_WHATSAPP_NUMBER,
+    },
+    minimumOrderCents: values.MINIMUM_ORDER_CENTS,
+    usersFile: values.USERS_FILE,
+    sessionSecret: values.SESSION_SECRET,
     sankhya: loadSankhyaConfig(environment),
   }
 }
