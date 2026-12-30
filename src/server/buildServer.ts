@@ -41,11 +41,17 @@ function toApiError(error: FastifyError | Error): { statusCode: number; body: Ap
 
 export async function buildServer(options: ServerOptions): Promise<FastifyInstance> {
   const { catalogRepository, orderGateway, priceTableCode, storeWhatsappNumber } = options
-  const orderService = new OrderService({ catalogRepository, orderGateway, priceTableCode, storeWhatsappNumber })
   const server = fastify({
     bodyLimit: maxBodyBytes,
     logger: options.enableLogs ? { level: 'warn' } : false,
     trustProxy: options.trustProxy ?? false,
+  })
+  const orderService = new OrderService({
+    catalogRepository,
+    orderGateway,
+    priceTableCode,
+    storeWhatsappNumber,
+    reportError: (error) => server.log.error(error),
   })
 
   server.setErrorHandler<FastifyError>((error, _request, reply) => {

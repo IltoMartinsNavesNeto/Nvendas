@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { loadConfig } from '../src/server/config.ts'
 import { SankhyaCatalogRepository } from '../src/server/sankhya/sankhyaCatalogRepository.ts'
 import { SankhyaClient } from '../src/server/sankhya/sankhyaClient.ts'
+import { SankhyaOrderGateway } from '../src/server/sankhya/sankhyaOrderGateway.ts'
 
 const credentials = { baseUrl: 'http://erp-teste.example.test', user: 'usuario', password: 'senha-ficticia' }
 const productRow = [1001, 'FILTRO DE ÓLEO  ', 'PEÇAS GERAL   ', 'UN', 89.9, 4.7]
@@ -60,7 +61,64 @@ test('configuração aceita só a base de testes', () => {
     SANKHYA_PASSWORD: 'senha-ficticia',
     SANKHYA_COMPANY_CODE: '1',
     SANKHYA_STOCK_LOCATION_CODE: '10',
+    SANKHYA_PARTNER_CODE: '1',
+    SANKHYA_OPERATION_CODE: '1',
+    SANKHYA_NEGOTIATION_CODE: '1',
+    SANKHYA_NATURE_CODE: '1',
+    SANKHYA_COST_CENTER_CODE: '1',
+    SANKHYA_SELLER_CODE: '1',
   }
   assert.throws(() => loadConfig({ ...environment, SANKHYA_BASE_URL: 'http://erp-prod.example.test' }))
   assert.ok(loadConfig({ ...environment, SANKHYA_BASE_URL: 'http://erp-teste.example.test' }).sankhya)
+})
+
+const orderOptions = {
+  companyCode: 1,
+  stockLocationCode: 10,
+  partnerCode: 2,
+  operationCode: 3,
+  negotiationCode: 4,
+  natureCode: 5,
+  costCenterCode: 6,
+  sellerCode: 0,
+}
+const erpOrder = {
+  orderNumber: 'N-ABC234',
+  lines: [{ code: '1001', name: 'Filtro', quantity: 2, unit: 'un', unitPriceCents: 8990, totalCents: 17980 }],
+}
+
+function createFakeOrderGateway(answerService: (serviceName: string, requestBody: any) => object) {
+  const sendRequest = async (_url: unknown, options?: RequestInit) => {
+    const { serviceName, requestBody } = JSON.parse(String(options?.body))
+    if (serviceName === 'MobileLoginSP.login') {
+      return Response.json({ status: '1', responseBody: { jsessionid: { $: 'sessao' } } })
+    }
+    return Response.json(answerService(serviceName, requestBody))
+  }
+  return new SankhyaOrderGateway(new SankhyaClient(credentials, sendRequest as typeof fetch), orderOptions)
+}
+
+test('lança o pedido com preço do servidor e número do Nvendas', async () => {
+  const gateway = createFakeOrderGateway((_serviceName, { nota }) => {
+    assert.equal(nota.itens.item[0].VLRUNIT.$, '89.90')
+    assert.equal(nota.cabecalho.OBSERVACAO.$, 'Nvendas N-ABC234')
+    return { status: '1', responseBody: { pk: { NUNOTA: { $: '555' } } } }
+  })
+  assert.equal(await gateway.launchOrder(erpOrder), 555)
+})
+
+test('recupera o pedido gravado quando a resposta do lançamento falha', async () => {
+  const gateway = createFakeOrderGateway((serviceName, { sql }) => {
+    if (serviceName === 'CACSP.incluirNota') return { status: '0', statusMessage: 'falha' }
+    assert.ok(sql.includes("LIKE '%Nvendas N-ABC234'"))
+    return answerRows([[555]])
+  })
+  assert.equal(await gateway.launchOrder(erpOrder), 555)
+})
+
+test('só considera confirmado o que o Sankhya liberou', async () => {
+  const gateway = createFakeOrderGateway((serviceName) =>
+    serviceName === 'CACSP.confirmarNota' ? { status: '1' } : answerRows([['A']]),
+  )
+  await assert.rejects(gateway.confirmOrder(555))
 })

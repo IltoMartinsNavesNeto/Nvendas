@@ -21,6 +21,12 @@ const sankhyaSchema = z.object({
   SANKHYA_PASSWORD: z.string().min(1),
   SANKHYA_COMPANY_CODE: integerCodeSchema,
   SANKHYA_STOCK_LOCATION_CODE: integerCodeSchema,
+  SANKHYA_PARTNER_CODE: integerCodeSchema,
+  SANKHYA_OPERATION_CODE: integerCodeSchema,
+  SANKHYA_NEGOTIATION_CODE: integerCodeSchema,
+  SANKHYA_NATURE_CODE: integerCodeSchema,
+  SANKHYA_COST_CENTER_CODE: integerCodeSchema,
+  SANKHYA_SELLER_CODE: integerCodeSchema,
 })
 
 export interface SankhyaConfig {
@@ -29,6 +35,12 @@ export interface SankhyaConfig {
   password: string
   companyCode: number
   stockLocationCode: number
+  partnerCode: number
+  operationCode: number
+  negotiationCode: number
+  natureCode: number
+  costCenterCode: number
+  sellerCode: number
 }
 
 export interface AppConfig {
@@ -48,6 +60,12 @@ function loadSankhyaConfig(environment: NodeJS.ProcessEnv): SankhyaConfig | null
     password: values.SANKHYA_PASSWORD,
     companyCode: values.SANKHYA_COMPANY_CODE,
     stockLocationCode: values.SANKHYA_STOCK_LOCATION_CODE,
+    partnerCode: values.SANKHYA_PARTNER_CODE,
+    operationCode: values.SANKHYA_OPERATION_CODE,
+    negotiationCode: values.SANKHYA_NEGOTIATION_CODE,
+    natureCode: values.SANKHYA_NATURE_CODE,
+    costCenterCode: values.SANKHYA_COST_CENTER_CODE,
+    sellerCode: values.SANKHYA_SELLER_CODE,
   }
 }
 

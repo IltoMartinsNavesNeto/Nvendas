@@ -12,6 +12,7 @@ const responseSchema = z.object({
 const loginSchema = z.object({ jsessionid: z.object({ $: z.string().min(1) }) })
 const querySchema = z.object({ rows: z.array(z.array(z.unknown())) })
 
+type SankhyaModule = 'mge' | 'mgecom'
 type SankhyaResponse = z.infer<typeof responseSchema>
 
 export interface SankhyaCredentials {
@@ -36,11 +37,11 @@ export class SankhyaClient {
     return querySchema.parse(responseBody).rows
   }
 
-  private async callService(serviceName: string, requestBody: object): Promise<unknown> {
-    let response = await this.post(serviceName, requestBody, await this.openSession())
+  async callService(serviceName: string, requestBody: object, moduleName: SankhyaModule = 'mge'): Promise<unknown> {
+    let response = await this.post(moduleName, serviceName, requestBody, await this.openSession())
     if (response.status === expiredSessionStatus) {
       this.session = null
-      response = await this.post(serviceName, requestBody, await this.openSession())
+      response = await this.post(moduleName, serviceName, requestBody, await this.openSession())
     }
     return this.readBody(serviceName, response)
   }
@@ -55,7 +56,7 @@ export class SankhyaClient {
 
   private async login(): Promise<string> {
     const serviceName = 'MobileLoginSP.login'
-    const response = await this.post(serviceName, {
+    const response = await this.post('mge', serviceName, {
       NOMUSU: { $: this.credentials.user },
       INTERNO: { $: this.credentials.password },
       KEEPCONNECTED: { $: 'S' },
@@ -68,9 +69,16 @@ export class SankhyaClient {
     throw new Error(`Sankhya recusou ${serviceName}: ${response.statusMessage ?? 'sem detalhes'}`)
   }
 
-  private async post(serviceName: string, requestBody: object, sessionId?: string): Promise<SankhyaResponse> {
-    const url = new URL('/mge/service.sbr', this.credentials.baseUrl)
+  private async post(
+    moduleName: SankhyaModule,
+    serviceName: string,
+    requestBody: object,
+    sessionId?: string,
+  ): Promise<SankhyaResponse> {
+    const url = new URL(`/${moduleName}/service.sbr`, this.credentials.baseUrl)
     url.search = new URLSearchParams({ serviceName, outputType: 'json' }).toString()
+    // O módulo mgecom ignora o cookie de sessão do mge e só aceita a sessão na URL.
+    if (moduleName === 'mgecom' && sessionId) url.searchParams.set('mgeSession', sessionId)
     const response = await this.sendRequest(url, {
       method: 'POST',
       redirect: 'error',

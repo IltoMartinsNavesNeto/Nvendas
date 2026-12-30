@@ -18,6 +18,7 @@ interface RememberedOrder {
 interface OrderServiceOptions {
   catalogRepository: CatalogRepository
   orderGateway: ErpOrderGateway
+  reportError: (error: unknown) => void
   priceTableCode: string
   storeWhatsappNumber: string
 }
@@ -42,6 +43,7 @@ function createOrderLine(item: OrderItemRequest, product: Product | undefined): 
     code: product.code,
     quantity: item.quantity,
     unit: product.unit,
+    unitPriceCents: product.priceCents,
     totalCents: item.quantity * product.priceCents,
   }
 }
@@ -105,7 +107,8 @@ export class OrderService {
   private async sendToErp(orderNumber: string, lines: OrderLine[]): Promise<number> {
     try {
       return await this.options.orderGateway.launchOrder({ orderNumber, lines })
-    } catch {
+    } catch (error) {
+      this.options.reportError(error)
       throw new OrderError('erpUnavailable', 'O Sankhya não respondeu. Seu carrinho continua salvo.')
     }
   }
@@ -114,7 +117,8 @@ export class OrderService {
     try {
       await this.options.orderGateway.confirmOrder(order.erpOrderNumber)
       return { ...order, status: 'confirmed' }
-    } catch {
+    } catch (error) {
+      this.options.reportError(error)
       return order
     }
   }

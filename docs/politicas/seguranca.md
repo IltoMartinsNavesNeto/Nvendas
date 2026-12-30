@@ -32,6 +32,14 @@ Risco **crítico**: o site fica exposto à internet e afeta diretamente o client
 | Texto malicioso na tela | React escapa o texto e a CSP bloqueia script externo | Teste de cabeçalhos |
 | Vazar acesso ao ERP | Só o servidor conhece a credencial | Revisão do pacote do site |
 
+## Exceções
+
+| Controle | Motivo | Compensação | Rever em |
+| --- | --- | --- | --- |
+| SEC-003, sessão fora da URL | O módulo `mgecom` do Sankhya só aceita a sessão na URL | Só entre servidores, só nesse módulo e sem registrar a URL em log | Antes de usar a produção |
+
+Aguardando aprovação do responsável.
+
 ## Pendências
 
 - A base de testes responde só por `http`. Usar apenas na rede da empresa ou VPN, até haver HTTPS (SEC-006).

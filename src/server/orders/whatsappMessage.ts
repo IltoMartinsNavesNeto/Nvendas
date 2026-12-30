@@ -5,6 +5,7 @@ export interface OrderLine {
   code: string
   quantity: number
   unit: string
+  unitPriceCents: number
   totalCents: number
 }
 

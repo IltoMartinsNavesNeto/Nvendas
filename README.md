@@ -38,4 +38,4 @@ O `vercel.json` publica o site e a API (`api/index.ts`). Configure `PRICE_TABLE_
 ## Situação
 
 - **Catálogo:** de exemplo por padrão. Com as variáveis `SANKHYA_*` no `.env`, vem da base de testes.
-- **Pedido:** o lançamento e a confirmação no Sankhya ainda são **simulados** (`SimulatedOrderGateway`).
+- **Pedido:** o lançamento e a confirmação no Sankhya são simulados por padrão. Com as variáveis `SANKHYA_*`, o pedido é gravado de verdade na base de testes.
