@@ -14,7 +14,7 @@ interface OrdersScreenProps {
 
 export function OrdersScreen({ orders, errorMessage, onRepeat }: OrdersScreenProps) {
   return (
-    <div className="narrowScreen">
+    <>
       <h1>Meus pedidos</h1>
       <p className="errorMessage" role="alert">
         {errorMessage}
@@ -58,6 +58,6 @@ export function OrdersScreen({ orders, errorMessage, onRepeat }: OrdersScreenPro
         })}
       </ul>
       {orders.length > 0 && <p className="hint">Esta lista fica salva só neste aparelho.</p>}
-    </div>
+    </>
   )
 }

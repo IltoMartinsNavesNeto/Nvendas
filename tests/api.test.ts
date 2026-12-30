@@ -43,9 +43,8 @@ test('busca ignora acentos e aceita o código', async () => {
 test('pagina o catálogo sem repetir produtos', async () => {
   const server = await createTestServer()
   const firstPage = (await server.inject('/api/products')).json()
-  const secondPage = (await server.inject('/api/products?page=2')).json()
-  const lastPage = (await server.inject('/api/products?page=3')).json()
-  const codes = [...firstPage.products, ...secondPage.products, ...lastPage.products].map((product: Product) => product.code)
+  const lastPage = (await server.inject('/api/products?page=2')).json()
+  const codes = [...firstPage.products, ...lastPage.products].map((product: Product) => product.code)
   assert.equal(firstPage.hasNextPage, true)
   assert.equal(lastPage.hasNextPage, false)
   assert.equal(new Set(codes).size, firstPage.totalProducts)

@@ -9,7 +9,7 @@ import { OrderError } from './orders/orderError.ts'
 import { OrderService } from './orders/orderService.ts'
 import { categoriesSchema, orderRequestSchema, productCodesSchema, productSearchSchema } from './requestSchemas.ts'
 
-const pageSize = 12
+const pageSize = 24
 const maxBodyBytes = 32 * 1024
 const requestsPerMinute = 300
 const ordersPerMinute = 10
