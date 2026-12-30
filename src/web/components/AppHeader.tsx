@@ -25,8 +25,13 @@ export function AppHeader({ search, orderCount, onSearchChange, onOpenOrders }: 
           <span aria-hidden="true">vendas</span>
           <span className="visuallyHidden">Nvendas</span>
         </div>
-        <button type="button" onClick={changeTheme}>
-          {nextTheme === 'dark' ? 'Fundo preto' : 'Fundo branco'}
+        <button
+          type="button"
+          className="themeButton"
+          aria-label={nextTheme === 'dark' ? 'Mudar para fundo preto' : 'Mudar para fundo branco'}
+          onClick={changeTheme}
+        >
+          <span aria-hidden="true">{nextTheme === 'dark' ? '🌙' : '☀️'}</span>
         </button>
         <button type="button" onClick={onOpenOrders}>
           Pedidos{orderCount > 0 && ` (${orderCount})`}
