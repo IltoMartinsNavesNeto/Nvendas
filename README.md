@@ -31,6 +31,10 @@ npm run build
 - `src/shared`: contratos usados pelos dois lados
 - `docs/politicas`: segurança e privacidade
 
+## Publicar na Vercel
+
+O `vercel.json` publica o site e a API (`api/index.ts`). Configure `PRICE_TABLE_CODE` e `STORE_WHATSAPP_NUMBER` nas variáveis do projeto.
+
 ## Situação
 
-Os produtos ainda são fictícios (`SampleCatalogRepository`) e o pedido não é gravado no Sankhya. A próxima etapa é criar um `CatalogRepository` ligado à base de testes.
+Produtos, estoque e Sankhya são **simulados**. O pedido passa pelas etapas de lançar e confirmar, mas nada chega ao ERP. Para ligar a base de testes, implemente `CatalogRepository` e `ErpOrderGateway` e troque os dois em `src/server/createServer.ts`.
