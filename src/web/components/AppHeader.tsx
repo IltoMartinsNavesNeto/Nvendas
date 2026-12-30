@@ -1,36 +1,57 @@
-import type { ReactNode } from 'react'
-import { getScreenLink } from '../hooks/useScreen.ts'
-import { Icon } from './Icon.tsx'
+import { getScreenLink, type ScreenName } from '../hooks/useScreen.ts'
+import { Icon, type IconName } from './Icon.tsx'
+import { Logo } from './Logo.tsx'
+
+const links: { screenName: ScreenName; label: string; icon: IconName }[] = [
+  { screenName: 'home', label: 'Início', icon: 'home' },
+  { screenName: 'sell', label: 'Vender', icon: 'bag' },
+  { screenName: 'products', label: 'Produtos', icon: 'box' },
+  { screenName: 'orders', label: 'Pedidos', icon: 'receipt' },
+  { screenName: 'settings', label: 'Ajustes', icon: 'settings' },
+]
 
 interface AppHeaderProps {
+  currentScreen: ScreenName
+  cartItemCount: number
   isDark: boolean
   onToggleTheme: () => void
-  orderCount: number
-  onOpenOrders: () => void
-  children?: ReactNode
 }
 
-export function AppHeader({ isDark, onToggleTheme, orderCount, onOpenOrders, children }: AppHeaderProps) {
+export function AppHeader({ currentScreen, cartItemCount, isDark, onToggleTheme }: AppHeaderProps) {
   return (
     <header className="appHeader">
-      <div className="headerTop">
+      <div className="headerContent">
         <a className="brand" href={getScreenLink('home')} aria-label="Nvendas, ir para o início">
-          <img src="/logo.svg" alt="" width="40" height="40" />
+          <Logo />
           <span aria-hidden="true">vendas</span>
         </a>
+        <nav className="mainNavigation" aria-label="Principal">
+          {links.map(({ screenName, label, icon }) => (
+            <a
+              key={screenName}
+              href={getScreenLink(screenName)}
+              aria-current={currentScreen === screenName ? 'page' : undefined}
+            >
+              <Icon name={icon} />
+              {label}
+              {screenName === 'sell' && cartItemCount > 0 && (
+                <span className="cartBadge">
+                  {cartItemCount}
+                  <span className="visuallyHidden"> no pedido</span>
+                </span>
+              )}
+            </a>
+          ))}
+        </nav>
         <button
           type="button"
-          className="themeButton"
+          className="iconButton"
           aria-label={isDark ? 'Mudar para fundo branco' : 'Mudar para fundo preto'}
           onClick={onToggleTheme}
         >
           <Icon name={isDark ? 'sun' : 'moon'} />
         </button>
-        <button type="button" onClick={onOpenOrders}>
-          Pedidos{orderCount > 0 && ` (${orderCount})`}
-        </button>
       </div>
-      {children}
     </header>
   )
 }

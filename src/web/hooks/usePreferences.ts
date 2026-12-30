@@ -1,16 +1,10 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useState } from 'react'
 import { applyPreferences, readPreferences, storePreferences, type Preferences } from '../preferences.ts'
-
-const darkModeQuery = matchMedia('(prefers-color-scheme: dark)')
-
-function subscribeToDeviceTheme(onChange: () => void): () => void {
-  darkModeQuery.addEventListener('change', onChange)
-  return () => darkModeQuery.removeEventListener('change', onChange)
-}
+import { useMediaQuery } from './useMediaQuery.ts'
 
 export function usePreferences() {
   const [preferences, setPreferences] = useState(readPreferences)
-  const isDeviceDark = useSyncExternalStore(subscribeToDeviceTheme, () => darkModeQuery.matches)
+  const isDeviceDark = useMediaQuery('(prefers-color-scheme: dark)')
   const isDark = preferences.theme === 'auto' ? isDeviceDark : preferences.theme === 'dark'
 
   function changePreferences(changes: Partial<Preferences>) {

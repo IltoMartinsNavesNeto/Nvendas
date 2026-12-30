@@ -23,8 +23,8 @@ interface SettingsScreenProps {
 
 export function SettingsScreen({ preferences, orderCount, onChange, onClearOrders }: SettingsScreenProps) {
   return (
-    <main className="settingsScreen">
-      <h1 className="screenTitle">Configurações</h1>
+    <div className="narrowScreen">
+      <h1>Ajustes</h1>
       <OptionGroup
         title="Fundo"
         name="theme"
@@ -55,7 +55,7 @@ export function SettingsScreen({ preferences, orderCount, onChange, onClearOrder
         <h2>Pedidos neste aparelho</h2>
         <ClearOrders orderCount={orderCount} onClear={onClearOrders} />
       </section>
-      <p className="settingsHint">As configurações ficam salvas só neste aparelho.</p>
-    </main>
+      <p className="hint">Os ajustes ficam salvos só neste aparelho.</p>
+    </div>
   )
 }

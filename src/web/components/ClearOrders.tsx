@@ -8,7 +8,7 @@ interface ClearOrdersProps {
 export function ClearOrders({ orderCount, onClear }: ClearOrdersProps) {
   const [isConfirming, setIsConfirming] = useState(false)
 
-  if (orderCount === 0) return <p className="settingsHint">Nenhum pedido salvo neste aparelho.</p>
+  if (orderCount === 0) return <p className="hint">Nenhum pedido salvo neste aparelho.</p>
 
   if (!isConfirming) {
     return (

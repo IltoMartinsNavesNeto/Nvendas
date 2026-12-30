@@ -31,10 +31,16 @@ export function storePreferences(preferences: Preferences): void {
   }
 }
 
+const barColors = { light: '#ffffff', dark: '#000000' }
+
 /** Sem `data-theme`, a página segue o tema do aparelho. */
 export function applyPreferences({ theme, textSize }: Preferences): void {
   const { dataset } = document.documentElement
   if (theme === 'auto') delete dataset.theme
   else dataset.theme = theme
   dataset.textSize = textSize
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    const deviceTheme = meta.media.includes('dark') ? 'dark' : 'light'
+    meta.content = barColors[theme === 'auto' ? deviceTheme : theme]
+  }
 }
