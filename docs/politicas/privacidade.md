@@ -7,7 +7,7 @@ Referência: Guia Seguro, controles LEG e SEC-006.
 
 | Dado | Finalidade | Onde fica | Prazo |
 | --- | --- | --- | --- |
-| Carrinho, pedidos e configurações | Continuar, consultar ou repetir a compra | Só no aparelho do cliente | Últimos 30 pedidos. O cliente apaga a lista em Configurações |
+| Carrinho, pedidos e configurações | Continuar, consultar ou repetir a compra | Só no aparelho do cliente | Últimos 30 pedidos. O cliente apaga a lista em Ajustes |
 | Itens e total do pedido | Gerar a mensagem de venda | Memória do servidor | Até reiniciar o servidor |
 | Endereço IP | Limitar abuso | Memória do servidor | Um minuto |
 | Endereço IP e dados da conexão | Hospedar o site | Vercel, possivelmente fora do Brasil | Conforme a Vercel |

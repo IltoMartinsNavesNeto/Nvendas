@@ -1,5 +1,6 @@
 import type { OrderConfirmation } from '../../shared/contracts.ts'
 import { formatCents } from '../../shared/money.ts'
+import { Icon } from './Icon.tsx'
 
 interface ConfirmedOrderProps {
   confirmation: OrderConfirmation
@@ -10,24 +11,31 @@ export function ConfirmedOrder({ confirmation, onClose }: ConfirmedOrderProps) {
   const isConfirmed = confirmation.status === 'confirmed'
   return (
     <div className="confirmedOrder" role="status">
-      <img src="/logo.svg" alt="" width="72" height="72" />
-      <h1 id="dialogTitle">{isConfirmed ? 'Pedido confirmado' : 'Pedido lançado'}</h1>
-      <p>
-        <strong>{confirmation.orderNumber}</strong>, {formatCents(confirmation.totalCents)}
-      </p>
-      <ol className="orderSteps">
-        <li className="isDone">Preço e estoque conferidos</li>
-        <li className="isDone">
-          Lançado no Sankhya, nº único <strong>{confirmation.erpOrderNumber}</strong>
-        </li>
-        <li className={isConfirmed ? 'isDone' : undefined}>
-          {isConfirmed ? 'Confirmado no Sankhya' : 'Aguardando a loja confirmar. Não precisa enviar de novo.'}
-        </li>
-      </ol>
+      <span className={isConfirmed ? 'resultMark isDone' : 'resultMark'}>
+        <Icon name={isConfirmed ? 'check' : 'clock'} />
+      </span>
+      <h2 id="dialogTitle">{isConfirmed ? 'Pedido confirmado' : 'Pedido lançado'}</h2>
+      <p className="confirmedTotal">{formatCents(confirmation.totalCents)}</p>
+      <dl className="orderFacts">
+        <div>
+          <dt>Pedido</dt>
+          <dd>{confirmation.orderNumber}</dd>
+        </div>
+        <div>
+          <dt>Nº único no Sankhya</dt>
+          <dd>{confirmation.erpOrderNumber}</dd>
+        </div>
+        <div>
+          <dt>Situação</dt>
+          <dd>{isConfirmed ? 'Confirmado' : 'Aguardando a loja'}</dd>
+        </div>
+      </dl>
+      {!isConfirmed && <p className="hint">A loja vai confirmar. Não precisa enviar de novo.</p>}
       <button type="button" className="primaryButton" onClick={onClose}>
         Fazer outra venda
       </button>
-      <a className="textButton" href={confirmation.whatsappUrl} target="_blank" rel="noopener noreferrer">
+      <a className="quietButton" href={confirmation.whatsappUrl} target="_blank" rel="noopener noreferrer">
+        <Icon name="message" />
         Enviar resumo pelo WhatsApp
       </a>
     </div>

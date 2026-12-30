@@ -1,4 +1,5 @@
 import type { Product } from '../../shared/contracts.ts'
+import { Icon } from './Icon.tsx'
 
 interface QuantityControlProps {
   product: Product
@@ -17,6 +18,7 @@ export function QuantityControl({ product, quantity, onChange }: QuantityControl
         aria-label={`Adicionar ${product.name}`}
         onClick={() => onChange(product, 1)}
       >
+        <Icon name="plus" />
         Adicionar
       </button>
     )
@@ -25,7 +27,7 @@ export function QuantityControl({ product, quantity, onChange }: QuantityControl
   return (
     <div className="quantityControl" role="group" aria-label={`Quantidade de ${product.name}`}>
       <button type="button" aria-label="Diminuir" onClick={() => onChange(product, quantity - 1)}>
-        −
+        <Icon name="minus" />
       </button>
       <input
         inputMode="numeric"
@@ -43,7 +45,7 @@ export function QuantityControl({ product, quantity, onChange }: QuantityControl
         disabled={quantity >= product.stockQuantity}
         onClick={() => onChange(product, quantity + 1)}
       >
-        +
+        <Icon name="plus" />
       </button>
     </div>
   )

@@ -1,40 +1,43 @@
 import type { ReactNode } from 'react'
 import { formatCents } from '../../shared/money.ts'
 import { CategoryFilter } from '../components/CategoryFilter.tsx'
+import { Icon } from '../components/Icon.tsx'
 import { ProductCard } from '../components/ProductCard.tsx'
 import { ProductList } from '../components/ProductList.tsx'
 import { ProductSearch } from '../components/ProductSearch.tsx'
 import type { Cart } from '../hooks/useCart.ts'
 import { useCatalog } from '../hooks/useCatalog.ts'
+import { getScreenLink } from '../hooks/useScreen.ts'
 
 interface SellScreenProps {
   notice: string
   hideOutOfStock: boolean
   cart: Cart
+  /** Em telas largas o pedido fica ao lado dos produtos. */
+  orderPanel: ReactNode
   canRepeatOrder: boolean
   repeatErrorMessage: string
-  renderHeader: (search: ReactNode) => ReactNode
   onRepeatOrder: () => void
-  onOpenCart: () => void
 }
 
 export function SellScreen(props: SellScreenProps) {
-  const { notice, cart, canRepeatOrder, repeatErrorMessage, renderHeader } = props
-  const catalog = useCatalog({ onlyInStock: props.hideOutOfStock })
+  const { notice, hideOutOfStock, cart, orderPanel, canRepeatOrder, repeatErrorMessage, onRepeatOrder } = props
+  const catalog = useCatalog({ onlyInStock: hideOutOfStock })
 
   return (
-    <>
-      {renderHeader(<ProductSearch search={catalog.search} onChange={catalog.changeSearch} />)}
-      <main>
-        <h1 className="visuallyHidden">Vender</h1>
+    <div className={orderPanel ? 'sellLayout hasPanel' : 'sellLayout'}>
+      <div className="sellCatalog">
+        <h1>Vender</h1>
         {notice && <p className="storeNotice">{notice}</p>}
+        <ProductSearch search={catalog.search} onChange={catalog.changeSearch} />
         <CategoryFilter
           categories={catalog.categories}
           selectedCategory={catalog.category}
           onChange={catalog.changeCategory}
         />
         {canRepeatOrder && (
-          <button type="button" className="repeatButton" onClick={props.onRepeatOrder}>
+          <button type="button" className="repeatButton" onClick={onRepeatOrder}>
+            <Icon name="repeat" />
             Repetir último pedido
           </button>
         )}
@@ -52,15 +55,20 @@ export function SellScreen(props: SellScreenProps) {
             />
           )}
         />
-      </main>
-      {cart.lines.length > 0 && (
+      </div>
+      {orderPanel && (
+        <aside className="orderPanel" aria-labelledby="orderPanelTitle">
+          {orderPanel}
+        </aside>
+      )}
+      {!orderPanel && cart.lines.length > 0 && (
         <div className="orderBar">
-          <button type="button" className="primaryButton" onClick={props.onOpenCart}>
+          <a className="primaryButton" href={getScreenLink('cart')}>
             <span>Ver pedido ({cart.lines.length})</span>
-            <strong>{formatCents(cart.totalCents)}</strong>
-          </button>
+            <strong className="numeric">{formatCents(cart.totalCents)}</strong>
+          </a>
         </div>
       )}
-    </>
+    </div>
   )
 }

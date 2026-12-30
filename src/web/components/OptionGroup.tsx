@@ -1,7 +1,9 @@
+import { Icon, type IconName } from './Icon.tsx'
+
 interface OptionGroupProps<Value extends string> {
   title: string
   name: string
-  options: { value: Value; label: string; icon?: string }[]
+  options: { value: Value; label: string; icon?: IconName }[]
   selectedValue: Value
   onChange: (value: Value) => void
 }
@@ -21,7 +23,7 @@ export function OptionGroup<Value extends string>(props: OptionGroupProps<Value>
               checked={selectedValue === value}
               onChange={() => onChange(value)}
             />
-            {icon && <span aria-hidden="true">{icon}</span>}
+            {icon && <Icon name={icon} />}
             {label}
           </label>
         ))}

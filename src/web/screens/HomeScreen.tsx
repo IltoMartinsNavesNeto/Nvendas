@@ -1,52 +1,69 @@
+import type { ReactNode } from 'react'
 import { formatCents } from '../../shared/money.ts'
-import { getScreenLink } from '../hooks/useScreen.ts'
+import { Icon, type IconName } from '../components/Icon.tsx'
+import { Logo } from '../components/Logo.tsx'
+import { getScreenLink, type ScreenName } from '../hooks/useScreen.ts'
+
+interface HomeLinkProps {
+  screenName: ScreenName
+  icon: IconName
+  title: string
+  children: ReactNode
+}
+
+function HomeLink({ screenName, icon, title, children }: HomeLinkProps) {
+  return (
+    <a className="homeLink" href={getScreenLink(screenName)}>
+      <Icon name={icon} />
+      <span>
+        <strong>{title}</strong>
+        <small>{children}</small>
+      </span>
+      <Icon name="chevron" />
+    </a>
+  )
+}
 
 interface HomeScreenProps {
   notice: string
   cartItemCount: number
   cartTotalCents: number
   orderCount: number
-  onOpenCart: () => void
-  onOpenOrders: () => void
 }
 
-export function HomeScreen(props: HomeScreenProps) {
-  const { notice, cartItemCount, cartTotalCents, orderCount, onOpenCart, onOpenOrders } = props
+export function HomeScreen({ notice, cartItemCount, cartTotalCents, orderCount }: HomeScreenProps) {
+  const hasCart = cartItemCount > 0
   return (
-    <main className="homeScreen">
-      <h1>O que você quer fazer?</h1>
+    <>
+      <h1 className="homeTitle">Venda em poucos toques.</h1>
       {notice && <p className="storeNotice">{notice}</p>}
-      <div className="homeOptions">
-        <a className="homeOption isPrimary" href={getScreenLink('sell')}>
-          <span className="homeIcon" aria-hidden="true">🛒</span>
-          <strong>Nova venda</strong>
-          <span>Escolha os produtos e confirme o pedido</span>
+      <div className="homeLayout">
+        <a className="homeHero" href={getScreenLink(hasCart ? 'cart' : 'sell')}>
+          <Logo />
+          <span>
+            <strong>{hasCart ? 'Continuar pedido' : 'Nova venda'}</strong>
+            <small>
+              {hasCart
+                ? `${cartItemCount === 1 ? '1 produto' : `${cartItemCount} produtos`}, ${formatCents(cartTotalCents)}`
+                : 'Escolha, confira e confirme'}
+            </small>
+          </span>
+          <span className="heroArrow">
+            <Icon name="chevron" />
+          </span>
         </a>
-        {cartItemCount > 0 && (
-          <button type="button" className="homeOption" onClick={onOpenCart}>
-            <span className="homeIcon" aria-hidden="true">📝</span>
-            <strong>Continuar pedido</strong>
-            <span>
-              {cartItemCount === 1 ? '1 produto' : `${cartItemCount} produtos`}, {formatCents(cartTotalCents)}
-            </span>
-          </button>
-        )}
-        <a className="homeOption" href={getScreenLink('products')}>
-          <span className="homeIcon" aria-hidden="true">📦</span>
-          <strong>Produtos e preços</strong>
-          <span>Só para consultar</span>
-        </a>
-        <button type="button" className="homeOption" onClick={onOpenOrders}>
-          <span className="homeIcon" aria-hidden="true">📋</span>
-          <strong>Meus pedidos</strong>
-          <span>{orderCount > 0 ? `${orderCount} neste aparelho` : 'Nenhum pedido ainda'}</span>
-        </button>
-        <a className="homeOption" href={getScreenLink('settings')}>
-          <span className="homeIcon" aria-hidden="true">⚙️</span>
-          <strong>Configurações</strong>
-          <span>Fundo, texto e produtos</span>
-        </a>
+        <div className="homeLinks">
+          <HomeLink screenName="products" icon="box" title="Produtos e preços">
+            Consulte estoque e tabelas
+          </HomeLink>
+          <HomeLink screenName="orders" icon="receipt" title="Meus pedidos">
+            {orderCount > 0 ? `${orderCount} neste aparelho` : 'Nenhum pedido ainda'}
+          </HomeLink>
+          <HomeLink screenName="settings" icon="settings" title="Ajustes">
+            Fundo, texto e produtos
+          </HomeLink>
+        </div>
       </div>
-    </main>
+    </>
   )
 }

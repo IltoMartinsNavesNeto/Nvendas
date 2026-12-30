@@ -15,11 +15,20 @@ export function BottomDialog({ children, onClose }: BottomDialogProps) {
   }, [])
 
   return (
-    <dialog ref={dialogRef} className="bottomDialog" aria-labelledby="dialogTitle" onCancel={(event) => {
+    <dialog
+      ref={dialogRef}
+      className="bottomDialog"
+      aria-labelledby="dialogTitle"
+      onCancel={(event) => {
         event.preventDefault()
         onClose()
-      }}>
-      {children}
+      }}
+      onClick={(event) => {
+        // O conteúdo cobre toda a caixa, então só o fundo escuro chega aqui como alvo.
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <div className="dialogContent">{children}</div>
     </dialog>
   )
 }

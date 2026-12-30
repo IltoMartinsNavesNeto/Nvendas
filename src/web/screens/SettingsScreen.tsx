@@ -1,11 +1,12 @@
 import { ClearOrders } from '../components/ClearOrders.tsx'
+import type { IconName } from '../components/Icon.tsx'
 import { OptionGroup } from '../components/OptionGroup.tsx'
 import type { Preferences, TextSize, ThemeChoice } from '../preferences.ts'
 
-const themeOptions: { value: ThemeChoice; label: string; icon: string }[] = [
-  { value: 'light', label: 'Claro', icon: '☀️' },
-  { value: 'dark', label: 'Escuro', icon: '🌙' },
-  { value: 'auto', label: 'Automático', icon: '📱' },
+const themeOptions: { value: ThemeChoice; label: string; icon: IconName }[] = [
+  { value: 'light', label: 'Claro', icon: 'sun' },
+  { value: 'dark', label: 'Escuro', icon: 'moon' },
+  { value: 'auto', label: 'Automático', icon: 'device' },
 ]
 
 const textSizeOptions: { value: TextSize; label: string }[] = [
@@ -22,8 +23,8 @@ interface SettingsScreenProps {
 
 export function SettingsScreen({ preferences, orderCount, onChange, onClearOrders }: SettingsScreenProps) {
   return (
-    <main className="settingsScreen">
-      <h1 className="screenTitle">Configurações</h1>
+    <div className="narrowScreen">
+      <h1>Ajustes</h1>
       <OptionGroup
         title="Fundo"
         name="theme"
@@ -54,7 +55,7 @@ export function SettingsScreen({ preferences, orderCount, onChange, onClearOrder
         <h2>Pedidos neste aparelho</h2>
         <ClearOrders orderCount={orderCount} onClear={onClearOrders} />
       </section>
-      <p className="settingsHint">As configurações ficam salvas só neste aparelho.</p>
-    </main>
+      <p className="hint">Os ajustes ficam salvos só neste aparelho.</p>
+    </div>
   )
 }
