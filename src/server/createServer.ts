@@ -15,7 +15,7 @@ import { SankhyaClient } from './sankhya/sankhyaClient.ts'
 import { SankhyaCustomerRepository } from './sankhya/sankhyaCustomerRepository.ts'
 import { SankhyaOrderGateway } from './sankhya/sankhyaOrderGateway.ts'
 
-// A demonstração não tem segredo a proteger: qualquer pessoa entra nela sem senha.
+// Protege só a entrada sem senha. A sessão de quem tem senha também depende do hash dela.
 const demoSessionSecret = 'demonstracao-publica-sem-dados-reais'
 
 const sampleCompany: Omit<CompanyInfo, 'whatsappNumber'> = {
@@ -32,7 +32,7 @@ function createServices(config: AppConfig) {
       catalogRepository: new SampleCatalogRepository(),
       customerRepository: new SampleCustomerRepository(),
       orderGateway: new SimulatedOrderGateway(),
-      userRepository: new DemoUserRepository(),
+      userRepository: new DemoUserRepository(config.demoUsers),
       sessionSecret: config.sessionSecret || demoSessionSecret,
       salesPolicy: samplePolicy,
       company: { ...sampleCompany, whatsappNumber: config.company.whatsappNumber },

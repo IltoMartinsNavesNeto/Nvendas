@@ -47,7 +47,7 @@ Aguardando aprovação do responsável.
 ## Pendências
 
 - A base de testes responde só por `http`. Usar apenas na rede da empresa ou VPN, até haver HTTPS (SEC-006).
-- A versão pública segue em demonstração, com entrada sem senha e dados fictícios. Ligar o Sankhya a ela exige aprovação (SEC-002).
+- A versão pública segue em demonstração, com dados fictícios. Aceita entrada sem senha e usuários de `DEMO_USERS`, guardados com hash na Vercel. Ligar o Sankhya a ela exige aprovação (SEC-002).
 - Sair apaga o cookie daquele aparelho. Encerrar uma sessão copiada antes de 8 horas exige trocar a senha (SEC-003).
 - Segundo fator para quem vende e recuperação de senha pelo próprio usuário (SEC-003).
 - Usar banco de dados no lugar do arquivo de usuários antes de rodar em mais de um servidor.

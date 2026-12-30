@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import type { CompanyInfo, PriceTable } from '../shared/contracts.ts'
+import { userSchema } from './auth/fileUserRepository.ts'
+import type { User } from './auth/userRepository.ts'
 
 const integerCodeSchema = z.coerce.number().int().nonnegative()
 
@@ -21,6 +23,11 @@ const environmentSchema = z.object({
   COMPANY_EMAIL: z.union([z.literal(''), z.email()]).default(''),
   MINIMUM_ORDER_CENTS: z.coerce.number().int().nonnegative().default(0),
   USERS_FILE: z.string().min(1).default('data/users.json'),
+  DEMO_USERS: z
+    .string()
+    .default('[]')
+    .transform((text): unknown => JSON.parse(text))
+    .pipe(z.array(userSchema)),
   SESSION_SECRET: z.union([z.literal(''), z.string().min(32, 'Use pelo menos 32 caracteres')]).default(''),
 })
 
@@ -63,6 +70,7 @@ export interface AppConfig {
   company: CompanyInfo
   minimumOrderCents: number
   usersFile: string
+  demoUsers: User[]
   sessionSecret: string
   sankhya: SankhyaConfig | null
 }
@@ -115,6 +123,7 @@ export function loadConfig(environment: NodeJS.ProcessEnv): AppConfig {
     },
     minimumOrderCents: values.MINIMUM_ORDER_CENTS,
     usersFile: values.USERS_FILE,
+    demoUsers: values.DEMO_USERS,
     sessionSecret: values.SESSION_SECRET,
     sankhya: loadSankhyaConfig(environment),
   }

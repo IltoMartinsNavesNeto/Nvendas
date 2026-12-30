@@ -21,8 +21,15 @@ const demoUsers: Record<UserRole, User> = {
 }
 
 export class DemoUserRepository implements UserRepository {
+  private readonly users: User[]
+
+  /** Os usuários extras entram com senha, mas continuam vendo só dados fictícios. */
+  constructor(extraUsers: User[] = []) {
+    this.users = [...Object.values(demoUsers), ...extraUsers]
+  }
+
   async findUser(login: string): Promise<User | null> {
-    return Object.values(demoUsers).find((user) => user.login === login) ?? null
+    return this.users.find((user) => user.login === login) ?? null
   }
 
   getUserByRole(role: UserRole): User {

@@ -7,7 +7,7 @@ Referência: Guia Seguro, controles LEG e SEC-006.
 
 | Dado | Finalidade | Onde fica | Prazo |
 | --- | --- | --- | --- |
-| Usuário, nome, clientes atendidos e hash da senha | Identificar quem compra ou vende | Arquivo no servidor da loja | Até a loja remover o acesso |
+| Usuário, nome, clientes atendidos e hash da senha | Identificar quem compra ou vende | Arquivo no servidor da loja; na demonstração, variável protegida da Vercel | Até a loja remover o acesso |
 | Cookie de sessão | Manter a pessoa conectada | Aparelho do usuário | 8 horas, ou até sair |
 | Bloqueio, limite, saldo e títulos vencidos do cliente | Aplicar as regras de crédito | Sankhya; memória do servidor por 30 segundos | Conforme o Sankhya |
 | Pedido de compra e observação | Atender o pedido | Sankhya | Conforme o Sankhya |
