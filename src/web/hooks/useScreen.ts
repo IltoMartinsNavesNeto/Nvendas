@@ -3,6 +3,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 const screens = {
   home: { hash: '', title: 'Nvendas' },
   sell: { hash: '#vender', title: 'Vender · Nvendas' },
+  products: { hash: '#produtos', title: 'Produtos e preços · Nvendas' },
 }
 
 export type ScreenName = keyof typeof screens

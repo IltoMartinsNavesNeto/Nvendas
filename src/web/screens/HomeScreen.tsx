@@ -31,6 +31,11 @@ export function HomeScreen(props: HomeScreenProps) {
             </span>
           </button>
         )}
+        <a className="homeOption" href={getScreenLink('products')}>
+          <span className="homeIcon" aria-hidden="true">📦</span>
+          <strong>Produtos e preços</strong>
+          <span>Só para consultar</span>
+        </a>
         <button type="button" className="homeOption" onClick={onOpenOrders}>
           <span className="homeIcon" aria-hidden="true">📋</span>
           <strong>Meus pedidos</strong>

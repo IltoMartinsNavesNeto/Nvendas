@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import type { Product } from '../../shared/contracts.ts'
-import { fetchProducts, getErrorMessage } from '../apiClient.ts'
+import { fetchCategories, fetchProducts, getErrorMessage } from '../apiClient.ts'
 
 const searchDelayMs = 250
 
 export type Catalog = ReturnType<typeof useCatalog>
 
-export function useCatalog() {
+/** Sem `priceTable`, o servidor usa a tabela da venda. */
+export function useCatalog(priceTable = '') {
+  const [categories, setCategories] = useState<string[]>([])
+  const [totalProducts, setTotalProducts] = useState(0)
   const [products, setProducts] = useState<Product[]>([])
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
@@ -17,15 +20,21 @@ export function useCatalog() {
   const [reloadCount, setReloadCount] = useState(0)
 
   useEffect(() => {
+    // Sem as categorias a busca continua funcionando, então a falha não interrompe a tela.
+    fetchCategories(priceTable).then(setCategories, () => undefined)
+  }, [priceTable, reloadCount])
+
+  useEffect(() => {
     const abortController = new AbortController()
     setIsLoading(true)
     setErrorMessage('')
 
     async function loadProducts() {
       try {
-        const productPage = await fetchProducts(search, category, page, abortController.signal)
+        const productPage = await fetchProducts({ search, category, priceTable }, page, abortController.signal)
         if (abortController.signal.aborted) return
         setProducts((current) => (page === 1 ? productPage.products : [...current, ...productPage.products]))
+        setTotalProducts(productPage.totalProducts)
         setHasNextPage(productPage.hasNextPage)
       } catch (error) {
         if (abortController.signal.aborted) return
@@ -39,7 +48,7 @@ export function useCatalog() {
       clearTimeout(timer)
       abortController.abort()
     }
-  }, [search, category, page, reloadCount])
+  }, [search, category, priceTable, page, reloadCount])
 
   function changeSearch(nextSearch: string) {
     setSearch(nextSearch)
@@ -57,6 +66,8 @@ export function useCatalog() {
   }
 
   return {
+    categories,
+    totalProducts,
     products,
     search,
     category,

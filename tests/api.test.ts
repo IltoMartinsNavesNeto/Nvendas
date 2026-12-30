@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import type { Product } from '../src/shared/contracts.ts'
 import { buildServer } from '../src/server/buildServer.ts'
 import { SampleCatalogRepository } from '../src/server/catalog/sampleCatalogRepository.ts'
+import { samplePriceTables } from '../src/server/catalog/sampleProducts.ts'
 import type { ErpOrder } from '../src/server/erp/erpOrderGateway.ts'
 import { SimulatedOrderGateway } from '../src/server/erp/simulatedOrderGateway.ts'
 import { loadConfig } from '../src/server/config.ts'
@@ -12,6 +13,7 @@ function createTestServer(priceTableCode = 'varejo', orderGateway = new Simulate
     catalogRepository: new SampleCatalogRepository(),
     orderGateway,
     priceTableCode,
+    priceTables: samplePriceTables,
     storeWhatsappNumber: '5500000000000',
   })
 }
@@ -118,6 +120,7 @@ test('recusa entradas inválidas sem expor detalhes', async () => {
     catalogRepository: new SampleCatalogRepository(),
     orderGateway: new SimulatedOrderGateway(),
     priceTableCode: 'varejo',
+    priceTables: samplePriceTables,
     storeWhatsappNumber: '',
   })
   for (const payload of invalidPayloads) {
@@ -189,4 +192,27 @@ test('falha na confirmação mantém o pedido e não lança outro', async () => 
   assert.equal(confirmedOrder.status, 'confirmed')
   assert.equal(confirmedOrder.erpOrderNumber, pendingOrder.erpOrderNumber)
   assert.equal(orderGateway.launchCount, 1)
+})
+
+test('consulta usa só tabelas liberadas e não muda o preço do pedido', async () => {
+  const server = await createTestServer()
+  const wholesale = await server.inject('/api/products?search=1001&priceTable=atacado')
+  const unknown = await server.inject('/api/products?priceTable=custo')
+  const unknownCategories = await server.inject('/api/categories?priceTable=custo')
+  const order = await postOrder(createOrderPayload({ expectedTotalCents: 15980 }), server)
+  assert.equal(wholesale.json().products[0].priceCents, 7990)
+  assert.equal(unknown.statusCode, 400)
+  assert.equal(unknownCategories.statusCode, 400)
+  assert.equal(order.json().code, 'priceChanged')
+})
+
+test('configuração lê as tabelas de preço visíveis', () => {
+  const visibleTables = '0:Venda balcão,3:Boleto 3x'
+  const { priceTables } = loadConfig({ PRICE_TABLE_CODE: '0', VISIBLE_PRICE_TABLES: visibleTables })
+  assert.deepEqual(priceTables, [
+    { code: '0', name: 'Venda balcão' },
+    { code: '3', name: 'Boleto 3x' },
+  ])
+  assert.throws(() => loadConfig({ VISIBLE_PRICE_TABLES: 'sem nome' }))
+  assert.throws(() => loadConfig({ PRICE_TABLE_CODE: '1', VISIBLE_PRICE_TABLES: visibleTables }))
 })

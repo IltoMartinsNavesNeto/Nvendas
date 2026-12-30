@@ -301,6 +301,44 @@ main {
   font-weight: 700;
 }
 
+.priceTableField {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 1rem;
+  color: var(--mutedInk);
+  font-size: 0.875rem;
+}
+
+.priceTableField select {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.screenTitle {
+  margin-top: 1.25rem;
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+
+.productCount {
+  margin-bottom: 0.625rem;
+  color: var(--mutedInk);
+  font-size: 0.875rem;
+}
+
+.stockQuantity {
+  color: var(--success);
+  font-weight: 600;
+}
+
 .listStatus {
   display: grid;
   justify-items: center;

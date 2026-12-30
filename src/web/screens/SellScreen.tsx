@@ -8,7 +8,6 @@ import type { Cart } from '../hooks/useCart.ts'
 import { useCatalog } from '../hooks/useCatalog.ts'
 
 interface SellScreenProps {
-  categories: string[]
   notice: string
   cart: Cart
   canRepeatOrder: boolean
@@ -19,7 +18,7 @@ interface SellScreenProps {
 }
 
 export function SellScreen(props: SellScreenProps) {
-  const { categories, notice, cart, canRepeatOrder, repeatErrorMessage, renderHeader } = props
+  const { notice, cart, canRepeatOrder, repeatErrorMessage, renderHeader } = props
   const catalog = useCatalog()
 
   return (
@@ -29,7 +28,7 @@ export function SellScreen(props: SellScreenProps) {
         <h1 className="visuallyHidden">Vender</h1>
         {notice && <p className="storeNotice">{notice}</p>}
         <CategoryFilter
-          categories={categories}
+          categories={catalog.categories}
           selectedCategory={catalog.category}
           onChange={catalog.changeCategory}
         />

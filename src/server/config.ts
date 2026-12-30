@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { PriceTable } from '../shared/contracts.ts'
 
 const integerCodeSchema = z.coerce.number().int().nonnegative()
 
@@ -6,6 +7,10 @@ const environmentSchema = z.object({
   HOST: z.string().min(1).default('127.0.0.1'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   PRICE_TABLE_CODE: z.string().min(1).default('varejo'),
+  VISIBLE_PRICE_TABLES: z
+    .string()
+    .regex(/^([\w.-]{1,30}:[^:,]{1,40}(,|$))*$/, 'Use código:nome, separados por vírgula')
+    .default(''),
   STORE_WHATSAPP_NUMBER: z
     .string()
     .regex(/^(\d{12,13})?$/, 'Use país, DDD e número, só com dígitos')
@@ -47,6 +52,7 @@ export interface AppConfig {
   host: string
   port: number
   priceTableCode: string
+  priceTables: PriceTable[]
   storeWhatsappNumber: string
   sankhya: SankhyaConfig | null
 }
@@ -69,12 +75,27 @@ function loadSankhyaConfig(environment: NodeJS.ProcessEnv): SankhyaConfig | null
   }
 }
 
+function parsePriceTables(text: string): PriceTable[] {
+  return text
+    .split(',')
+    .filter(Boolean)
+    .map((entry) => {
+      const [code = '', name = ''] = entry.split(':')
+      return { code, name: name.trim() }
+    })
+}
+
 export function loadConfig(environment: NodeJS.ProcessEnv): AppConfig {
   const values = environmentSchema.parse(environment)
+  const priceTables = parsePriceTables(values.VISIBLE_PRICE_TABLES)
+  if (priceTables.length > 0 && !priceTables.some(({ code }) => code === values.PRICE_TABLE_CODE)) {
+    throw new Error('VISIBLE_PRICE_TABLES precisa incluir PRICE_TABLE_CODE')
+  }
   return {
     host: values.HOST,
     port: values.PORT,
     priceTableCode: values.PRICE_TABLE_CODE,
+    priceTables,
     storeWhatsappNumber: values.STORE_WHATSAPP_NUMBER,
     sankhya: loadSankhyaConfig(environment),
   }

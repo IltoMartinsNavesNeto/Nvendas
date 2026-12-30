@@ -1,3 +1,10 @@
+import type { PriceTable } from '../../shared/contracts.ts'
+
+export const samplePriceTables: PriceTable[] = [
+  { code: 'varejo', name: 'Varejo' },
+  { code: 'atacado', name: 'Atacado' },
+]
+
 export interface SampleProduct {
   code: string
   name: string

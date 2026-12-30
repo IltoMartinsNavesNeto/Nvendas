@@ -11,6 +11,7 @@ import { useCheckout } from './hooks/useCheckout.ts'
 import { openScreen, useScreen } from './hooks/useScreen.ts'
 import { useStore } from './hooks/useStore.ts'
 import { HomeScreen } from './screens/HomeScreen.tsx'
+import { ProductsScreen } from './screens/ProductsScreen.tsx'
 import { SellScreen } from './screens/SellScreen.tsx'
 
 type DialogName = 'order' | 'history'
@@ -79,7 +80,6 @@ export function App() {
         <SellScreen
           // Cada venda muda o estoque, então a tela recomeça e lê os produtos de novo.
           key={checkout.finishedOrderCount}
-          categories={store.categories}
           notice={store.notice}
           cart={cart}
           canRepeatOrder={lastOrder !== undefined && cart.lines.length === 0}
@@ -87,6 +87,13 @@ export function App() {
           renderHeader={renderHeader}
           onRepeatOrder={() => lastOrder && repeatOrder(lastOrder.items)}
           onOpenCart={() => setOpenDialog('order')}
+        />
+      )}
+      {screenName === 'products' && (
+        <ProductsScreen
+          priceTables={store.priceTables}
+          orderPriceTableCode={store.orderPriceTableCode}
+          renderHeader={renderHeader}
         />
       )}
 

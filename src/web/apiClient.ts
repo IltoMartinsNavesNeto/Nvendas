@@ -1,6 +1,7 @@
 import type { ApiError, ApiErrorCode, OrderConfirmation, OrderRequest, Product, ProductPage, StoreInfo } from '../shared/contracts.ts'
 
-const requestTimeoutMs = 15_000
+// A primeira leitura do catálogo no ERP leva mais que as seguintes.
+const requestTimeoutMs = 30_000
 // Lançar e confirmar no ERP passa pelas regras da empresa e pode demorar.
 const orderTimeoutMs = 120_000
 
@@ -30,13 +31,18 @@ export function fetchStore(): Promise<StoreInfo> {
   return requestJson('/api/store')
 }
 
-export function fetchProducts(
-  search: string,
-  category: string,
-  page: number,
-  signal: AbortSignal,
-): Promise<ProductPage> {
-  const parameters = new URLSearchParams({ search, category, page: String(page) })
+export function fetchCategories(priceTable: string): Promise<string[]> {
+  return requestJson(`/api/categories?${new URLSearchParams({ priceTable })}`)
+}
+
+export interface ProductFilter {
+  search: string
+  category: string
+  priceTable: string
+}
+
+export function fetchProducts(filter: ProductFilter, page: number, signal: AbortSignal): Promise<ProductPage> {
+  const parameters = new URLSearchParams({ ...filter, page: String(page) })
   return requestJson(`/api/products?${parameters}`, { signal })
 }
 
