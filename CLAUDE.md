@@ -17,3 +17,4 @@ Site mobile para o cliente fazer N vendas de forma simples e rápida, com produt
 - O navegador nunca fala com o Sankhya. Preço, estoque e total são sempre conferidos no servidor.
 - Use apenas a base de testes do Sankhya. A conexão MCP de produção não faz parte deste projeto.
 - Toda fonte de produtos implementa `CatalogRepository`.
+- Regra de venda fica em `src/server/sales`, com teste do valor limite e registro em `docs/regras-de-negocio.md`.

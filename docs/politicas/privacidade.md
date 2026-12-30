@@ -1,18 +1,23 @@
 # Política de privacidade e dados
 
-Versão 0.1 · 29/12/2026 · Minuta, aguardando revisão jurídica.
+Versão 0.2 · 29/12/2026 · Minuta, aguardando revisão jurídica.
 Referência: Guia Seguro, controles LEG e SEC-006.
 
 ## O que o Nvendas trata hoje
 
 | Dado | Finalidade | Onde fica | Prazo |
 | --- | --- | --- | --- |
-| Carrinho, pedidos e configurações | Continuar, consultar ou repetir a compra | Só no aparelho do cliente | Últimos 30 pedidos. O cliente apaga a lista em Ajustes |
+| Usuário, nome, clientes atendidos e hash da senha | Identificar quem compra ou vende | Arquivo no servidor da loja | Até a loja remover o acesso |
+| Cookie de sessão | Manter a pessoa conectada | Aparelho do usuário | 8 horas, ou até sair |
+| Bloqueio, limite, saldo e títulos vencidos do cliente | Aplicar as regras de crédito | Sankhya; memória do servidor por 30 segundos | Conforme o Sankhya |
+| Pedido de compra e observação | Atender o pedido | Sankhya | Conforme o Sankhya |
+| Tentativas de entrada | Impedir adivinhação de senha | Memória do servidor | 15 minutos |
+| Carrinho, pedidos e configurações | Continuar, consultar ou repetir a compra | Só no aparelho, separado por usuário e cliente | Últimos 30 pedidos. O cliente apaga a lista em Ajustes |
 | Itens e total do pedido | Gerar a mensagem de venda | Memória do servidor | Até reiniciar o servidor |
 | Endereço IP | Limitar abuso | Memória do servidor | Um minuto |
 | Endereço IP e dados da conexão | Hospedar o site | Vercel, possivelmente fora do Brasil | Conforme a Vercel |
 
-O site não pede nome, telefone, documento ou endereço, e não usa cookies nem ferramentas de rastreamento. A conversa no WhatsApp segue os termos do próprio WhatsApp.
+O site não pede telefone, documento ou endereço. O único cookie é o da sessão, necessário para entrar, e não há rastreamento. A conversa no WhatsApp segue os termos do próprio WhatsApp.
 
 ## Regras
 
@@ -25,4 +30,4 @@ O site não pede nome, telefone, documento ou endereço, e não usa cookies nem 
 
 - Definir o controlador dos dados e o canal de privacidade (LEG-009).
 - Revisar a hospedagem na Vercel, o uso da API oficial do WhatsApp e a transferência internacional (LEG-007, LEG-016).
-- Publicar o aviso de privacidade no site (LEG-001).
+- Revisar com o jurídico o resumo de privacidade que já aparece no site (LEG-001).
