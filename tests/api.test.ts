@@ -216,3 +216,11 @@ test('configuração lê as tabelas de preço visíveis', () => {
   assert.throws(() => loadConfig({ VISIBLE_PRICE_TABLES: 'sem nome' }))
   assert.throws(() => loadConfig({ PRICE_TABLE_CODE: '1', VISIBLE_PRICE_TABLES: visibleTables }))
 })
+
+test('esconde produtos sem estoque quando pedido', async () => {
+  const server = await createTestServer()
+  const all = await server.inject('/api/products?search=1003')
+  const inStock = await server.inject('/api/products?search=1003&onlyInStock=true')
+  assert.equal(all.json().totalProducts, 1)
+  assert.equal(inStock.json().totalProducts, 0)
+})

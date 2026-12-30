@@ -6,8 +6,13 @@ const searchDelayMs = 250
 
 export type Catalog = ReturnType<typeof useCatalog>
 
-/** Sem `priceTable`, o servidor usa a tabela da venda. */
-export function useCatalog(priceTable = '') {
+interface CatalogOptions {
+  onlyInStock: boolean
+  /** Sem este código, o servidor usa a tabela da venda. */
+  priceTable?: string
+}
+
+export function useCatalog({ onlyInStock, priceTable = '' }: CatalogOptions) {
   const [categories, setCategories] = useState<string[]>([])
   const [totalProducts, setTotalProducts] = useState(0)
   const [products, setProducts] = useState<Product[]>([])
@@ -31,7 +36,7 @@ export function useCatalog(priceTable = '') {
 
     async function loadProducts() {
       try {
-        const productPage = await fetchProducts({ search, category, priceTable }, page, abortController.signal)
+        const productPage = await fetchProducts({ search, category, priceTable, onlyInStock }, page, abortController.signal)
         if (abortController.signal.aborted) return
         setProducts((current) => (page === 1 ? productPage.products : [...current, ...productPage.products]))
         setTotalProducts(productPage.totalProducts)
@@ -48,7 +53,7 @@ export function useCatalog(priceTable = '') {
       clearTimeout(timer)
       abortController.abort()
     }
-  }, [search, category, priceTable, page, reloadCount])
+  }, [search, category, priceTable, onlyInStock, page, reloadCount])
 
   function changeSearch(nextSearch: string) {
     setSearch(nextSearch)

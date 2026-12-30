@@ -8,17 +8,20 @@ import { OrderHistory } from './components/OrderHistory.tsx'
 import { OrderReview } from './components/OrderReview.tsx'
 import { toOrderItems, useCart } from './hooks/useCart.ts'
 import { useCheckout } from './hooks/useCheckout.ts'
+import { usePreferences } from './hooks/usePreferences.ts'
 import { openScreen, useScreen } from './hooks/useScreen.ts'
 import { useStore } from './hooks/useStore.ts'
 import { HomeScreen } from './screens/HomeScreen.tsx'
 import { ProductsScreen } from './screens/ProductsScreen.tsx'
 import { SellScreen } from './screens/SellScreen.tsx'
+import { SettingsScreen } from './screens/SettingsScreen.tsx'
 
 type DialogName = 'order' | 'history'
 
 export function App() {
   const screenName = useScreen()
   const store = useStore()
+  const { preferences, isDark, changePreferences } = usePreferences()
   const cart = useCart()
   const checkout = useCheckout(cart)
   const [openDialog, setOpenDialog] = useState<DialogName | null>(null)
@@ -55,7 +58,12 @@ export function App() {
 
   function renderHeader(children?: ReactNode) {
     return (
-      <AppHeader orderCount={checkout.orders.length} onOpenOrders={openHistory}>
+      <AppHeader
+        isDark={isDark}
+        onToggleTheme={() => changePreferences({ theme: isDark ? 'light' : 'dark' })}
+        orderCount={checkout.orders.length}
+        onOpenOrders={openHistory}
+      >
         {children}
       </AppHeader>
     )
@@ -81,6 +89,7 @@ export function App() {
           // Cada venda muda o estoque, então a tela recomeça e lê os produtos de novo.
           key={checkout.finishedOrderCount}
           notice={store.notice}
+          hideOutOfStock={preferences.hideOutOfStock}
           cart={cart}
           canRepeatOrder={lastOrder !== undefined && cart.lines.length === 0}
           repeatErrorMessage={openDialog === null ? repeatErrorMessage : ''}
@@ -93,8 +102,20 @@ export function App() {
         <ProductsScreen
           priceTables={store.priceTables}
           orderPriceTableCode={store.orderPriceTableCode}
+          hideOutOfStock={preferences.hideOutOfStock}
           renderHeader={renderHeader}
         />
+      )}
+      {screenName === 'settings' && (
+        <>
+          {renderHeader()}
+          <SettingsScreen
+            preferences={preferences}
+            orderCount={checkout.orders.length}
+            onChange={changePreferences}
+            onClearOrders={checkout.clearOrders}
+          />
+        </>
       )}
 
       {openDialog && (

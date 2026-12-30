@@ -9,6 +9,7 @@ import { useCatalog } from '../hooks/useCatalog.ts'
 
 interface SellScreenProps {
   notice: string
+  hideOutOfStock: boolean
   cart: Cart
   canRepeatOrder: boolean
   repeatErrorMessage: string
@@ -19,7 +20,7 @@ interface SellScreenProps {
 
 export function SellScreen(props: SellScreenProps) {
   const { notice, cart, canRepeatOrder, repeatErrorMessage, renderHeader } = props
-  const catalog = useCatalog()
+  const catalog = useCatalog({ onlyInStock: props.hideOutOfStock })
 
   return (
     <>

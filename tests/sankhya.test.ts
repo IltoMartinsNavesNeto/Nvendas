@@ -33,7 +33,7 @@ const answerRows = (rows: unknown[][]) => ({ status: '1', responseBody: { rows }
 
 test('converte o produto do Sankhya e carrega todas as páginas', async () => {
   const { repository, queries } = createFakeErp((_sql, count) => answerRows(count === 1 ? [productRow] : []))
-  const search = { searchText: 'oleo', category: '', page: 1, pageSize: 12, priceTableCode: '0' }
+  const search = { searchText: 'oleo', category: '', page: 1, pageSize: 12, onlyInStock: false, priceTableCode: '0' }
   const { products } = await repository.searchProducts(search)
   await repository.searchProducts(search)
   assert.deepEqual(products, [
@@ -45,7 +45,7 @@ test('converte o produto do Sankhya e carrega todas as páginas', async () => {
 
 test('tabela percentual usa o preço da origem sem carregar o catálogo de novo', async () => {
   const { repository, queries } = createFakeErp((_sql, count) => answerRows(count % 2 === 1 ? [productRow] : []))
-  const search = { searchText: '', category: '', page: 1, pageSize: 12 }
+  const search = { searchText: '', category: '', page: 1, pageSize: 12, onlyInStock: false }
   await repository.searchProducts({ ...search, priceTableCode: '0' })
   const { products } = await repository.searchProducts({ ...search, priceTableCode: '3' })
   assert.equal(products[0]?.priceCents, 9350)

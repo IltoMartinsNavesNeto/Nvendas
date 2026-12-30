@@ -11,12 +11,14 @@ const countFormatter = new Intl.NumberFormat('pt-BR')
 interface ProductsScreenProps {
   priceTables: PriceTable[]
   orderPriceTableCode: string
+  hideOutOfStock: boolean
   renderHeader: (search: ReactNode) => ReactNode
 }
 
-export function ProductsScreen({ priceTables, orderPriceTableCode, renderHeader }: ProductsScreenProps) {
+export function ProductsScreen(props: ProductsScreenProps) {
+  const { priceTables, orderPriceTableCode, hideOutOfStock, renderHeader } = props
   const [selectedTable, setSelectedTable] = useState('')
-  const catalog = useCatalog(selectedTable)
+  const catalog = useCatalog({ onlyInStock: hideOutOfStock, priceTable: selectedTable })
 
   return (
     <>

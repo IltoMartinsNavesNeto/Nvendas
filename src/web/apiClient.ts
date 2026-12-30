@@ -39,10 +39,16 @@ export interface ProductFilter {
   search: string
   category: string
   priceTable: string
+  onlyInStock: boolean
 }
 
 export function fetchProducts(filter: ProductFilter, page: number, signal: AbortSignal): Promise<ProductPage> {
-  const parameters = new URLSearchParams({ ...filter, page: String(page) })
+  const { onlyInStock, ...textFilters } = filter
+  const parameters = new URLSearchParams({
+    ...textFilters,
+    onlyInStock: String(onlyInStock),
+    page: String(page),
+  })
   return requestJson(`/api/products?${parameters}`, { signal })
 }
 

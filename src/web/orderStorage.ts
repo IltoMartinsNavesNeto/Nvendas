@@ -49,6 +49,8 @@ export const readCart = () => readList(cartKey, isOrderItem)
 export const storeCart = (items: OrderItemRequest[]) => storeList(cartKey, items)
 export const readOrders = () => readList(ordersKey, isSavedOrder)
 
+export const deleteOrders = () => storeList(ordersKey, [])
+
 export function saveOrder(confirmation: OrderConfirmation, items: OrderItemRequest[]): SavedOrder[] {
   const { whatsappUrl: _whatsappUrl, ...orderDetails } = confirmation
   const orders = [{ ...orderDetails, items }, ...readOrders()].slice(0, maxSavedOrders)

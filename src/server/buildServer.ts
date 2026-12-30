@@ -92,13 +92,14 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   })
 
   server.get('/api/products', async (request) => {
-    const { search, category, page, priceTable } = productSearchSchema.parse(request.query)
+    const { search, category, page, priceTable, onlyInStock } = productSearchSchema.parse(request.query)
     return catalogRepository.searchProducts({
       searchText: search,
       category,
       page,
       pageSize,
       priceTableCode: selectPriceTable(priceTable),
+      onlyInStock,
     })
   })
 

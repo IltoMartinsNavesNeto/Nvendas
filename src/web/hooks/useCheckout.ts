@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { OrderConfirmation } from '../../shared/contracts.ts'
 import { ApiRequestError, createOrder, getErrorMessage } from '../apiClient.ts'
-import { readOrders, saveOrder } from '../orderStorage.ts'
+import { deleteOrders, readOrders, saveOrder } from '../orderStorage.ts'
 import { toOrderItems, type Cart } from './useCart.ts'
 
 interface CheckoutAttempt {
@@ -54,5 +54,10 @@ export function useCheckout(cart: Cart) {
     setErrorMessage('')
   }
 
-  return { orders, confirmation, finishedOrderCount, isSending, errorMessage, submitOrder, reset }
+  function clearOrders() {
+    deleteOrders()
+    setOrders([])
+  }
+
+  return { orders, confirmation, finishedOrderCount, isSending, errorMessage, submitOrder, clearOrders, reset }
 }

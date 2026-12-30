@@ -4,6 +4,7 @@ const screens = {
   home: { hash: '', title: 'Nvendas' },
   sell: { hash: '#vender', title: 'Vender · Nvendas' },
   products: { hash: '#produtos', title: 'Produtos e preços · Nvendas' },
+  settings: { hash: '#configuracoes', title: 'Configurações · Nvendas' },
 }
 
 export type ScreenName = keyof typeof screens

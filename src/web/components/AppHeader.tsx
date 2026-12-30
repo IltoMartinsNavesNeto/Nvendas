@@ -1,22 +1,15 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { getScreenLink } from '../hooks/useScreen.ts'
-import { chooseTheme, getCurrentTheme } from '../theme.ts'
 
 interface AppHeaderProps {
+  isDark: boolean
+  onToggleTheme: () => void
   orderCount: number
   onOpenOrders: () => void
   children?: ReactNode
 }
 
-export function AppHeader({ orderCount, onOpenOrders, children }: AppHeaderProps) {
-  const [theme, setTheme] = useState(getCurrentTheme)
-  const nextTheme = theme === 'dark' ? 'light' : 'dark'
-
-  function changeTheme() {
-    chooseTheme(nextTheme)
-    setTheme(nextTheme)
-  }
-
+export function AppHeader({ isDark, onToggleTheme, orderCount, onOpenOrders, children }: AppHeaderProps) {
   return (
     <header className="appHeader">
       <div className="headerTop">
@@ -27,10 +20,10 @@ export function AppHeader({ orderCount, onOpenOrders, children }: AppHeaderProps
         <button
           type="button"
           className="themeButton"
-          aria-label={nextTheme === 'dark' ? 'Mudar para fundo preto' : 'Mudar para fundo branco'}
-          onClick={changeTheme}
+          aria-label={isDark ? 'Mudar para fundo branco' : 'Mudar para fundo preto'}
+          onClick={onToggleTheme}
         >
-          <span aria-hidden="true">{nextTheme === 'dark' ? '🌙' : '☀️'}</span>
+          <span aria-hidden="true">{isDark ? '☀️' : '🌙'}</span>
         </button>
         <button type="button" onClick={onOpenOrders}>
           Pedidos{orderCount > 0 && ` (${orderCount})`}

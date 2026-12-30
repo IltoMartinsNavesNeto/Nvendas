@@ -41,6 +41,11 @@ export function HomeScreen(props: HomeScreenProps) {
           <strong>Meus pedidos</strong>
           <span>{orderCount > 0 ? `${orderCount} neste aparelho` : 'Nenhum pedido ainda'}</span>
         </button>
+        <a className="homeOption" href={getScreenLink('settings')}>
+          <span className="homeIcon" aria-hidden="true">⚙️</span>
+          <strong>Configurações</strong>
+          <span>Fundo, texto e produtos</span>
+        </a>
       </div>
     </main>
   )
