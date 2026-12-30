@@ -37,4 +37,5 @@ O `vercel.json` publica o site e a API (`api/index.ts`). Configure `PRICE_TABLE_
 
 ## Situação
 
-Produtos, estoque e Sankhya são **simulados**. O pedido passa pelas etapas de lançar e confirmar, mas nada chega ao ERP. Para ligar a base de testes, implemente `CatalogRepository` e `ErpOrderGateway` e troque os dois em `src/server/createServer.ts`.
+- **Catálogo:** de exemplo por padrão. Com as variáveis `SANKHYA_*` no `.env`, vem da base de testes.
+- **Pedido:** o lançamento e a confirmação no Sankhya ainda são **simulados** (`SimulatedOrderGateway`).

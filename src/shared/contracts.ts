@@ -29,7 +29,7 @@ export interface OrderRequest {
 
 export interface StoreInfo {
   categories: string[]
-  isSimulation: boolean
+  notice: string
 }
 
 export type OrderStatus = 'confirmed' | 'awaitingConfirmation'

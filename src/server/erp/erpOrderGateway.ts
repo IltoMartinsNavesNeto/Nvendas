@@ -6,7 +6,6 @@ export interface ErpOrder {
 }
 
 export interface ErpOrderGateway {
-  readonly isSimulation: boolean
   /** Lança o pedido e devolve o número único gerado pelo ERP. */
   launchOrder(order: ErpOrder): Promise<number>
   confirmOrder(erpOrderNumber: number): Promise<void>

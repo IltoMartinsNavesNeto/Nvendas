@@ -5,7 +5,7 @@ import { fetchStore, fetchProducts, getErrorMessage } from '../apiClient.ts'
 const searchDelayMs = 250
 
 export function useCatalog() {
-  const [store, setStore] = useState<StoreInfo>({ categories: [], isSimulation: false })
+  const [store, setStore] = useState<StoreInfo>({ categories: [], notice: '' })
   const [products, setProducts] = useState<Product[]>([])
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')

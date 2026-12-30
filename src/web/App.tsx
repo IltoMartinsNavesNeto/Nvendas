@@ -57,9 +57,7 @@ export function App() {
 
       <main>
         <h1 className="visuallyHidden">Produtos</h1>
-        {catalog.store.isSimulation && (
-          <p className="simulationNotice">Demonstração: produtos, estoque e Sankhya são simulados.</p>
-        )}
+        {catalog.store.notice && <p className="storeNotice">{catalog.store.notice}</p>}
         <nav className="categories" aria-label="Categorias">
           {['', ...catalog.store.categories].map((category) => (
             <button

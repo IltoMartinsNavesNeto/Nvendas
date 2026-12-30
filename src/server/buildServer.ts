@@ -1,6 +1,5 @@
 import fastifyHelmet from '@fastify/helmet'
 import fastifyRateLimit from '@fastify/rate-limit'
-import fastifyStatic from '@fastify/static'
 import fastify, { type FastifyError, type FastifyInstance } from 'fastify'
 import { ZodError } from 'zod'
 import type { ApiError, StoreInfo } from '../shared/contracts.ts'
@@ -20,7 +19,7 @@ interface ServerOptions {
   orderGateway: ErpOrderGateway
   priceTableCode: string
   storeWhatsappNumber: string
-  staticDirectory?: string
+  notice?: string
   enableLogs?: boolean
   trustProxy?: boolean
 }
@@ -64,8 +63,8 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   await server.register(fastifyRateLimit, { max: requestsPerMinute, timeWindow: '1 minute' })
 
   server.get('/api/store', async (): Promise<StoreInfo> => ({
-    categories: await catalogRepository.listCategories(),
-    isSimulation: orderGateway.isSimulation,
+    categories: await catalogRepository.listCategories(priceTableCode),
+    notice: options.notice ?? '',
   }))
 
   server.get('/api/products', (request) => {
@@ -86,10 +85,6 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
       return reply.status(201).send(confirmation)
     },
   )
-
-  if (options.staticDirectory) {
-    await server.register(fastifyStatic, { root: options.staticDirectory })
-  }
 
   return server
 }

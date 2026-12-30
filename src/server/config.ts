@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+const integerCodeSchema = z.coerce.number().int().nonnegative()
+
 const environmentSchema = z.object({
   HOST: z.string().min(1).default('127.0.0.1'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -10,11 +12,43 @@ const environmentSchema = z.object({
     .default(''),
 })
 
+// Sem login de cliente no site, só a base de testes pode ser usada.
+const sankhyaSchema = z.object({
+  SANKHYA_BASE_URL: z.url().refine((url) => new URL(url).hostname.split(/[.-]/).includes('teste'), {
+    message: 'Use a base de testes do Sankhya',
+  }),
+  SANKHYA_USER: z.string().min(1),
+  SANKHYA_PASSWORD: z.string().min(1),
+  SANKHYA_COMPANY_CODE: integerCodeSchema,
+  SANKHYA_STOCK_LOCATION_CODE: integerCodeSchema,
+})
+
+export interface SankhyaConfig {
+  baseUrl: string
+  user: string
+  password: string
+  companyCode: number
+  stockLocationCode: number
+}
+
 export interface AppConfig {
   host: string
   port: number
   priceTableCode: string
   storeWhatsappNumber: string
+  sankhya: SankhyaConfig | null
+}
+
+function loadSankhyaConfig(environment: NodeJS.ProcessEnv): SankhyaConfig | null {
+  if (!environment.SANKHYA_BASE_URL) return null
+  const values = sankhyaSchema.parse(environment)
+  return {
+    baseUrl: values.SANKHYA_BASE_URL,
+    user: values.SANKHYA_USER,
+    password: values.SANKHYA_PASSWORD,
+    companyCode: values.SANKHYA_COMPANY_CODE,
+    stockLocationCode: values.SANKHYA_STOCK_LOCATION_CODE,
+  }
 }
 
 export function loadConfig(environment: NodeJS.ProcessEnv): AppConfig {
@@ -24,5 +58,6 @@ export function loadConfig(environment: NodeJS.ProcessEnv): AppConfig {
     port: values.PORT,
     priceTableCode: values.PRICE_TABLE_CODE,
     storeWhatsappNumber: values.STORE_WHATSAPP_NUMBER,
+    sankhya: loadSankhyaConfig(environment),
   }
 }

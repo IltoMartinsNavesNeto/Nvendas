@@ -6,7 +6,6 @@ const lastOrderNumber = 999_999
 const maxPendingOrders = 1000
 
 export class SimulatedOrderGateway implements ErpOrderGateway {
-  readonly isSimulation = true
   private readonly pendingOrders = new Map<number, ErpOrder>()
 
   async launchOrder(order: ErpOrder): Promise<number> {

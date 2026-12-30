@@ -9,7 +9,7 @@ export interface ProductSearch {
 }
 
 export interface CatalogRepository {
-  listCategories(): Promise<string[]>
+  listCategories(priceTableCode: string): Promise<string[]>
   searchProducts(search: ProductSearch): Promise<ProductPage>
   findProductsByCodes(productCodes: string[], priceTableCode: string): Promise<Product[]>
 }
