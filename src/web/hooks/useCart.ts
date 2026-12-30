@@ -31,6 +31,8 @@ export function toOrderItems(lines: CartLine[]): OrderItemRequest[] {
   return lines.map(({ product, quantity }) => ({ productCode: product.code, quantity }))
 }
 
+export type Cart = ReturnType<typeof useCart>
+
 export function useCart() {
   const [lines, setLines] = useState<CartLine[]>([])
   const [isRestored, setIsRestored] = useState(false)

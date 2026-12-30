@@ -1,45 +1,35 @@
-import { useState } from 'react'
-import { chooseTheme, getCurrentTheme } from '../theme.ts'
+import type { ReactNode } from 'react'
+import { getScreenLink } from '../hooks/useScreen.ts'
 
 interface AppHeaderProps {
-  search: string
+  isDark: boolean
+  onToggleTheme: () => void
   orderCount: number
-  onSearchChange: (search: string) => void
   onOpenOrders: () => void
+  children?: ReactNode
 }
 
-export function AppHeader({ search, orderCount, onSearchChange, onOpenOrders }: AppHeaderProps) {
-  const [theme, setTheme] = useState(getCurrentTheme)
-  const nextTheme = theme === 'dark' ? 'light' : 'dark'
-
-  function changeTheme() {
-    chooseTheme(nextTheme)
-    setTheme(nextTheme)
-  }
-
+export function AppHeader({ isDark, onToggleTheme, orderCount, onOpenOrders, children }: AppHeaderProps) {
   return (
     <header className="appHeader">
       <div className="headerTop">
-        <div className="brand">
+        <a className="brand" href={getScreenLink('home')} aria-label="Nvendas, ir para o início">
           <img src="/logo.svg" alt="" width="40" height="40" />
           <span aria-hidden="true">vendas</span>
-          <span className="visuallyHidden">Nvendas</span>
-        </div>
-        <button type="button" onClick={changeTheme}>
-          {nextTheme === 'dark' ? 'Fundo preto' : 'Fundo branco'}
+        </a>
+        <button
+          type="button"
+          className="themeButton"
+          aria-label={isDark ? 'Mudar para fundo branco' : 'Mudar para fundo preto'}
+          onClick={onToggleTheme}
+        >
+          <span aria-hidden="true">{isDark ? '☀️' : '🌙'}</span>
         </button>
         <button type="button" onClick={onOpenOrders}>
           Pedidos{orderCount > 0 && ` (${orderCount})`}
         </button>
       </div>
-      <input
-        type="search"
-        aria-label="Buscar produto por nome ou código"
-        placeholder="Nome ou código do produto"
-        maxLength={80}
-        value={search}
-        onChange={(event) => onSearchChange(event.target.value)}
-      />
+      {children}
     </header>
   )
 }

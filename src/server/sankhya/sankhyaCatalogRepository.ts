@@ -18,6 +18,13 @@ const productRowSchema = z.tuple([
   z.coerce.number(),
 ])
 
+const priceRuleRowSchema = z.tuple([z.number().int().nonnegative().nullable(), z.number().nullable()])
+
+interface PriceRule {
+  originTableCode: string
+  percentage: number
+}
+
 interface CatalogCache {
   loadedAt: number
   products: Promise<Product[]>
@@ -43,6 +50,10 @@ function toProduct(row: unknown[]): Product {
     priceCents: Math.round(price * 100),
     stockQuantity: Math.max(0, Math.floor(stockQuantity)),
   }
+}
+
+function addPercentage(product: Product, percentage: number): Product {
+  return { ...product, priceCents: Math.round(product.priceCents * (1 + percentage / 100)) }
 }
 
 export class SankhyaCatalogRepository implements CatalogRepository {
@@ -74,10 +85,11 @@ export class SankhyaCatalogRepository implements CatalogRepository {
   async findProductsByCodes(productCodes: string[], priceTableCode: string): Promise<Product[]> {
     const numericCodes = productCodes.filter((code) => /^\d{1,9}$/.test(code)).map(Number)
     if (numericCodes.length === 0) return []
+    const { originTableCode, percentage } = await this.loadPriceRule(priceTableCode)
     const rows = await this.client.query(
-      this.buildProductsSql(priceTableCode, `P.CODPROD IN (${numericCodes.join(', ')})`),
+      this.buildProductsSql(originTableCode, `P.CODPROD IN (${numericCodes.join(', ')})`),
     )
-    return rows.map(toProduct)
+    return rows.map(toProduct).map((product) => addPercentage(product, percentage))
   }
 
   private getProducts(priceTableCode: string): Promise<Product[]> {
@@ -103,6 +115,27 @@ export class SankhyaCatalogRepository implements CatalogRepository {
   }
 
   private async loadProducts(priceTableCode: string): Promise<Product[]> {
+    const { originTableCode, percentage } = await this.loadPriceRule(priceTableCode)
+    if (originTableCode === priceTableCode) return this.loadPricedProducts(priceTableCode)
+    const originProducts = await this.getProducts(originTableCode)
+    return originProducts.map((product) => addPercentage(product, percentage))
+  }
+
+  /** Uma tabela tem preço próprio ou é um percentual sobre a tabela de origem. */
+  private async loadPriceRule(priceTableCode: string): Promise<PriceRule> {
+    const priceTable = integerSchema.parse(priceTableCode)
+    const [row] = await this.client.query(
+      `SELECT TOP 1 CODTABORIG, PERCENTUAL FROM TGFTAB
+       WHERE CODTAB = ${priceTable} AND DTVIGOR <= GETDATE()
+       ORDER BY DTVIGOR DESC, NUTAB DESC`,
+    )
+    if (!row) throw new Error(`Tabela de preço ${priceTable} sem versão em vigor`)
+    const [originTable, percentage] = priceRuleRowSchema.parse(row)
+    if (!percentage || originTable === null) return { originTableCode: priceTableCode, percentage: 0 }
+    return { originTableCode: String(originTable), percentage }
+  }
+
+  private async loadPricedProducts(priceTableCode: string): Promise<Product[]> {
     const products: Product[] = []
     let lastCode = 0
     while (true) {

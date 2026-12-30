@@ -2,12 +2,12 @@ import fastifyHelmet from '@fastify/helmet'
 import fastifyRateLimit from '@fastify/rate-limit'
 import fastify, { type FastifyError, type FastifyInstance } from 'fastify'
 import { ZodError } from 'zod'
-import type { ApiError, StoreInfo } from '../shared/contracts.ts'
+import type { ApiError, PriceTable, StoreInfo } from '../shared/contracts.ts'
 import type { CatalogRepository } from './catalog/catalogRepository.ts'
 import type { ErpOrderGateway } from './erp/erpOrderGateway.ts'
 import { OrderError } from './orders/orderError.ts'
 import { OrderService } from './orders/orderService.ts'
-import { orderRequestSchema, productCodesSchema, productSearchSchema } from './requestSchemas.ts'
+import { categoriesSchema, orderRequestSchema, productCodesSchema, productSearchSchema } from './requestSchemas.ts'
 
 const pageSize = 12
 const maxBodyBytes = 32 * 1024
@@ -18,10 +18,16 @@ interface ServerOptions {
   catalogRepository: CatalogRepository
   orderGateway: ErpOrderGateway
   priceTableCode: string
+  /** Tabelas que podem ser consultadas. O pedido usa sempre `priceTableCode`. */
+  priceTables: PriceTable[]
   storeWhatsappNumber: string
   notice?: string
   enableLogs?: boolean
   trustProxy?: boolean
+}
+
+class UnknownPriceTableError extends Error {
+  readonly statusCode = 400
 }
 
 function toApiError(error: FastifyError | Error): { statusCode: number; body: ApiError } {
@@ -40,7 +46,7 @@ function toApiError(error: FastifyError | Error): { statusCode: number; body: Ap
 }
 
 export async function buildServer(options: ServerOptions): Promise<FastifyInstance> {
-  const { catalogRepository, orderGateway, priceTableCode, storeWhatsappNumber } = options
+  const { catalogRepository, orderGateway, priceTableCode, priceTables, storeWhatsappNumber } = options
   const server = fastify({
     bodyLimit: maxBodyBytes,
     logger: options.enableLogs ? { level: 'warn' } : false,
@@ -53,6 +59,12 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
     storeWhatsappNumber,
     reportError: (error) => server.log.error(error),
   })
+
+  function selectPriceTable(requestedCode: string): string {
+    if (!requestedCode) return priceTableCode
+    if (priceTables.some(({ code }) => code === requestedCode)) return requestedCode
+    throw new UnknownPriceTableError()
+  }
 
   server.setErrorHandler<FastifyError>((error, _request, reply) => {
     const { statusCode, body } = toApiError(error)
@@ -69,13 +81,26 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
   await server.register(fastifyRateLimit, { max: requestsPerMinute, timeWindow: '1 minute' })
 
   server.get('/api/store', async (): Promise<StoreInfo> => ({
-    categories: await catalogRepository.listCategories(priceTableCode),
+    priceTables,
+    orderPriceTableCode: priceTableCode,
     notice: options.notice ?? '',
   }))
 
-  server.get('/api/products', (request) => {
-    const { search, category, page } = productSearchSchema.parse(request.query)
-    return catalogRepository.searchProducts({ searchText: search, category, page, pageSize, priceTableCode })
+  server.get('/api/categories', async (request) => {
+    const { priceTable } = categoriesSchema.parse(request.query)
+    return catalogRepository.listCategories(selectPriceTable(priceTable))
+  })
+
+  server.get('/api/products', async (request) => {
+    const { search, category, page, priceTable, onlyInStock } = productSearchSchema.parse(request.query)
+    return catalogRepository.searchProducts({
+      searchText: search,
+      category,
+      page,
+      pageSize,
+      priceTableCode: selectPriceTable(priceTable),
+      onlyInStock,
+    })
   })
 
   server.get('/api/products/by-code', (request) => {

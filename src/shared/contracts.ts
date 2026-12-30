@@ -27,8 +27,14 @@ export interface OrderRequest {
   items: OrderItemRequest[]
 }
 
+export interface PriceTable {
+  code: string
+  name: string
+}
+
 export interface StoreInfo {
-  categories: string[]
+  priceTables: PriceTable[]
+  orderPriceTableCode: string
   notice: string
 }
 

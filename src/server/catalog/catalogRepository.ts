@@ -6,6 +6,7 @@ export interface ProductSearch {
   page: number
   pageSize: number
   priceTableCode: string
+  onlyInStock: boolean
 }
 
 export interface CatalogRepository {

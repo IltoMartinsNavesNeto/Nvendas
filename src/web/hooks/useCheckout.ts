@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import type { OrderConfirmation } from '../../shared/contracts.ts'
 import { ApiRequestError, createOrder, getErrorMessage } from '../apiClient.ts'
-import { readOrders, saveOrder } from '../orderStorage.ts'
-import { toOrderItems, type useCart } from './useCart.ts'
+import { deleteOrders, readOrders, saveOrder } from '../orderStorage.ts'
+import { toOrderItems, type Cart } from './useCart.ts'
 
 interface CheckoutAttempt {
   fingerprint: string
@@ -14,9 +14,10 @@ function createRequestKey(): string {
   return Array.from(randomBytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
-export function useCheckout(cart: ReturnType<typeof useCart>) {
+export function useCheckout(cart: Cart) {
   const [orders, setOrders] = useState(readOrders)
   const [confirmation, setConfirmation] = useState<OrderConfirmation | null>(null)
+  const [finishedOrderCount, setFinishedOrderCount] = useState(0)
   const [isSending, setIsSending] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const attemptRef = useRef<CheckoutAttempt | null>(null)
@@ -37,6 +38,7 @@ export function useCheckout(cart: ReturnType<typeof useCart>) {
       const order = await createOrder({ requestKey, expectedTotalCents: cart.totalCents, items })
       setConfirmation(order)
       setOrders(saveOrder(order, items))
+      setFinishedOrderCount((count) => count + 1)
       attemptRef.current = null
       cart.clearCart()
     } catch (error) {
@@ -52,5 +54,10 @@ export function useCheckout(cart: ReturnType<typeof useCart>) {
     setErrorMessage('')
   }
 
-  return { orders, confirmation, isSending, errorMessage, submitOrder, reset }
+  function clearOrders() {
+    deleteOrders()
+    setOrders([])
+  }
+
+  return { orders, confirmation, finishedOrderCount, isSending, errorMessage, submitOrder, clearOrders, reset }
 }

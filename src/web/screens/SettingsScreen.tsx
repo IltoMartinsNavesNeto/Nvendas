@@ -1,0 +1,60 @@
+import { ClearOrders } from '../components/ClearOrders.tsx'
+import { OptionGroup } from '../components/OptionGroup.tsx'
+import type { Preferences, TextSize, ThemeChoice } from '../preferences.ts'
+
+const themeOptions: { value: ThemeChoice; label: string; icon: string }[] = [
+  { value: 'light', label: 'Claro', icon: '☀️' },
+  { value: 'dark', label: 'Escuro', icon: '🌙' },
+  { value: 'auto', label: 'Automático', icon: '📱' },
+]
+
+const textSizeOptions: { value: TextSize; label: string }[] = [
+  { value: 'normal', label: 'Normal' },
+  { value: 'large', label: 'Grande' },
+]
+
+interface SettingsScreenProps {
+  preferences: Preferences
+  orderCount: number
+  onChange: (changes: Partial<Preferences>) => void
+  onClearOrders: () => void
+}
+
+export function SettingsScreen({ preferences, orderCount, onChange, onClearOrders }: SettingsScreenProps) {
+  return (
+    <main className="settingsScreen">
+      <h1 className="screenTitle">Configurações</h1>
+      <OptionGroup
+        title="Fundo"
+        name="theme"
+        options={themeOptions}
+        selectedValue={preferences.theme}
+        onChange={(theme) => onChange({ theme })}
+      />
+      <OptionGroup
+        title="Tamanho do texto"
+        name="textSize"
+        options={textSizeOptions}
+        selectedValue={preferences.textSize}
+        onChange={(textSize) => onChange({ textSize })}
+      />
+      <fieldset className="settingsGroup">
+        <legend>Produtos</legend>
+        <label className="settingsSwitch">
+          Esconder produtos sem estoque
+          <input
+            type="checkbox"
+            role="switch"
+            checked={preferences.hideOutOfStock}
+            onChange={(event) => onChange({ hideOutOfStock: event.target.checked })}
+          />
+        </label>
+      </fieldset>
+      <section className="settingsGroup">
+        <h2>Pedidos neste aparelho</h2>
+        <ClearOrders orderCount={orderCount} onClear={onClearOrders} />
+      </section>
+      <p className="settingsHint">As configurações ficam salvas só neste aparelho.</p>
+    </main>
+  )
+}

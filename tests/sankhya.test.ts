@@ -17,6 +17,10 @@ function createFakeErp(answerQuery: (sql: string, queryCount: number) => object)
       loginCount += 1
       return Response.json({ status: '1', responseBody: { jsessionid: { $: `sessao${loginCount}` } } })
     }
+    if (requestBody.sql.includes('CODTABORIG')) {
+      const isDerivedTable = requestBody.sql.includes('CODTAB = 3 ')
+      return Response.json(answerRows([isDerivedTable ? [0, 4] : [0, null]]))
+    }
     queries.push(requestBody.sql)
     return Response.json(answerQuery(requestBody.sql, queries.length))
   }
@@ -29,7 +33,7 @@ const answerRows = (rows: unknown[][]) => ({ status: '1', responseBody: { rows }
 
 test('converte o produto do Sankhya e carrega todas as páginas', async () => {
   const { repository, queries } = createFakeErp((_sql, count) => answerRows(count === 1 ? [productRow] : []))
-  const search = { searchText: 'oleo', category: '', page: 1, pageSize: 12, priceTableCode: '0' }
+  const search = { searchText: 'oleo', category: '', page: 1, pageSize: 12, onlyInStock: false, priceTableCode: '0' }
   const { products } = await repository.searchProducts(search)
   await repository.searchProducts(search)
   assert.deepEqual(products, [
@@ -37,6 +41,16 @@ test('converte o produto do Sankhya e carrega todas as páginas', async () => {
   ])
   assert.equal(queries.length, 2)
   assert.ok(queries[1]?.includes('P.CODPROD > 1001'))
+})
+
+test('tabela percentual usa o preço da origem sem carregar o catálogo de novo', async () => {
+  const { repository, queries } = createFakeErp((_sql, count) => answerRows(count % 2 === 1 ? [productRow] : []))
+  const search = { searchText: '', category: '', page: 1, pageSize: 12, onlyInStock: false }
+  await repository.searchProducts({ ...search, priceTableCode: '0' })
+  const { products } = await repository.searchProducts({ ...search, priceTableCode: '3' })
+  assert.equal(products[0]?.priceCents, 9350)
+  assert.equal(queries.length, 2)
+  assert.equal((await repository.findProductsByCodes(['1001'], '3'))[0]?.priceCents, 9350)
 })
 
 test('renova a sessão expirada uma vez', async () => {
