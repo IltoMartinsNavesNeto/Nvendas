@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 const screens = {
   home: { hash: '', title: 'Nvendas' },
-  sell: { hash: '#vender', title: 'Vender · Nvendas' },
+  sell: { hash: '#vender', title: 'Novo pedido · Nvendas' },
   cart: { hash: '#pedido', title: 'Seu pedido · Nvendas' },
   products: { hash: '#produtos', title: 'Produtos e preços · Nvendas' },
   orders: { hash: '#pedidos', title: 'Meus pedidos · Nvendas' },

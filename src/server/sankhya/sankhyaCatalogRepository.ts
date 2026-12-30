@@ -49,6 +49,8 @@ function toProduct(row: unknown[]): Product {
     unit: unit.trim().toLocaleLowerCase('pt-BR'),
     priceCents: Math.round(price * 100),
     stockQuantity: Math.max(0, Math.floor(stockQuantity)),
+    // O agrupamento mínimo (AGRUPMIN) está vazio no cadastro atual.
+    quantityStep: 1,
   }
 }
 

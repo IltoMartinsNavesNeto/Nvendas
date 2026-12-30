@@ -8,7 +8,8 @@ interface QuantityControlProps {
 }
 
 export function QuantityControl({ product, quantity, onChange }: QuantityControlProps) {
-  if (product.stockQuantity <= 0) return <span className="unavailable">Sem estoque</span>
+  const { quantityStep, stockQuantity } = product
+  if (stockQuantity < quantityStep) return <span className="unavailable">Sem estoque</span>
 
   if (quantity === 0) {
     return (
@@ -16,7 +17,7 @@ export function QuantityControl({ product, quantity, onChange }: QuantityControl
         type="button"
         className="addButton"
         aria-label={`Adicionar ${product.name}`}
-        onClick={() => onChange(product, 1)}
+        onClick={() => onChange(product, quantityStep)}
       >
         <Icon name="plus" />
         Adicionar
@@ -26,13 +27,15 @@ export function QuantityControl({ product, quantity, onChange }: QuantityControl
 
   return (
     <div className="quantityControl" role="group" aria-label={`Quantidade de ${product.name}`}>
-      <button type="button" aria-label="Diminuir" onClick={() => onChange(product, quantity - 1)}>
+      <button type="button" aria-label="Diminuir" onClick={() => onChange(product, quantity - quantityStep)}>
         <Icon name="minus" />
       </button>
       <input
         inputMode="numeric"
         aria-label="Quantidade"
         value={quantity}
+        // Em caixa fechada, digitar um algarismo por vez cairia em múltiplos errados.
+        readOnly={quantityStep > 1}
         onFocus={(event) => event.target.select()}
         onChange={(event) => {
           const typedQuantity = Number(event.target.value.replace(/\D/g, ''))
@@ -42,8 +45,8 @@ export function QuantityControl({ product, quantity, onChange }: QuantityControl
       <button
         type="button"
         aria-label="Aumentar"
-        disabled={quantity >= product.stockQuantity}
-        onClick={() => onChange(product, quantity + 1)}
+        disabled={quantity + quantityStep > stockQuantity}
+        onClick={() => onChange(product, quantity + quantityStep)}
       >
         <Icon name="plus" />
       </button>

@@ -6,13 +6,19 @@ import type { SavedOrder } from '../orderStorage.ts'
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
+function getCancellationUrl(storeWhatsappNumber: string, { orderNumber, erpOrderNumber }: SavedOrder): string {
+  const message = `Olá! Quero cancelar o pedido ${orderNumber} (Sankhya ${erpOrderNumber}).`
+  return `https://wa.me/${storeWhatsappNumber}?text=${encodeURIComponent(message)}`
+}
+
 interface OrdersScreenProps {
   orders: SavedOrder[]
+  storeWhatsappNumber: string
   errorMessage: string
   onRepeat: (items: OrderItemRequest[]) => void
 }
 
-export function OrdersScreen({ orders, errorMessage, onRepeat }: OrdersScreenProps) {
+export function OrdersScreen({ orders, storeWhatsappNumber, errorMessage, onRepeat }: OrdersScreenProps) {
   return (
     <>
       <h1>Meus pedidos</h1>
@@ -24,7 +30,7 @@ export function OrdersScreen({ orders, errorMessage, onRepeat }: OrdersScreenPro
           <Icon name="receipt" />
           <p>Os pedidos que você confirmar aparecem aqui.</p>
           <a className="secondaryButton" href={getScreenLink('sell')}>
-            Fazer uma venda
+            Fazer um pedido
           </a>
         </div>
       )}
@@ -44,15 +50,26 @@ export function OrdersScreen({ orders, errorMessage, onRepeat }: OrdersScreenPro
                   {isConfirmed ? 'Confirmado' : 'Aguardando a loja'}
                 </p>
               </div>
-              <button
-                type="button"
-                className="secondaryButton"
-                aria-label={`Repetir pedido ${order.orderNumber}`}
-                onClick={() => onRepeat(order.items)}
-              >
-                <Icon name="repeat" />
-                Repetir
-              </button>
+              <div className="orderActions">
+                <button
+                  type="button"
+                  className="secondaryButton"
+                  aria-label={`Repetir pedido ${order.orderNumber}`}
+                  onClick={() => onRepeat(order.items)}
+                >
+                  <Icon name="repeat" />
+                  Repetir
+                </button>
+                <a
+                  className="quietButton"
+                  href={getCancellationUrl(storeWhatsappNumber, order)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Pedir cancelamento do pedido ${order.orderNumber} pelo WhatsApp`}
+                >
+                  Pedir cancelamento
+                </a>
+              </div>
             </li>
           )
         })}

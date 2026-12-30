@@ -1,6 +1,6 @@
 # Nvendas
 
-Um lugar para fazer N vendas: o cliente monta o pedido pelo celular e fecha pelo WhatsApp.
+Um lugar para fazer N vendas: compradores e vendedores entram, montam o pedido com o preço e o crédito do cliente e confirmam no Sankhya.
 
 ## Rodar
 
@@ -16,6 +16,18 @@ Abra `http://localhost:3000`. Para configurar porta, tabela de preço e WhatsApp
 
 Para desenvolver, deixe `npm run dev:api` e `npm run dev:web` abertos em dois terminais.
 
+## Usuários
+
+Sem o Sankhya configurado, o site abre em modo de demonstração e deixa entrar sem senha, como comprador ou vendedor.
+
+Com a base de testes, cada pessoa precisa de um usuário. O comando pergunta os dados e guarda só o hash da senha em `data/users.json`, fora do Git:
+
+```sh
+npm run user:create
+```
+
+Repetir o comando com o mesmo usuário troca a senha e encerra as sessões abertas.
+
 ## Verificar
 
 ```sh
@@ -29,6 +41,7 @@ npm run build
 - `src/web`: site do cliente, com uma tela por arquivo em `screens`
 - `src/server`: API, regras do pedido e fonte de produtos
 - `src/shared`: contratos usados pelos dois lados
+- `docs/regras-de-negocio.md`: o que o pedido precisa cumprir e por quê
 - `docs/politicas`: segurança e privacidade
 
 ## Publicar na Vercel

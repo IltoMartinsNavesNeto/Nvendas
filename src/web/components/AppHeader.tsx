@@ -11,13 +11,14 @@ const links: { screenName: ScreenName; label: string; icon: IconName }[] = [
 ]
 
 interface AppHeaderProps {
+  isSeller: boolean
   currentScreen: ScreenName
   cartItemCount: number
   isDark: boolean
   onToggleTheme: () => void
 }
 
-export function AppHeader({ currentScreen, cartItemCount, isDark, onToggleTheme }: AppHeaderProps) {
+export function AppHeader({ isSeller, currentScreen, cartItemCount, isDark, onToggleTheme }: AppHeaderProps) {
   return (
     <header className="appHeader">
       <div className="headerContent">
@@ -33,7 +34,7 @@ export function AppHeader({ currentScreen, cartItemCount, isDark, onToggleTheme 
               aria-current={currentScreen === screenName ? 'page' : undefined}
             >
               <Icon name={icon} />
-              {label}
+              {screenName === 'sell' && !isSeller ? 'Comprar' : label}
               {screenName === 'sell' && cartItemCount > 0 && (
                 <span className="cartBadge">
                   {cartItemCount}

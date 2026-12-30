@@ -1,10 +1,8 @@
 import type { OrderConfirmation, OrderItemRequest } from '../shared/contracts.ts'
 
-const cartKey = 'nvendas.cart'
-const ordersKey = 'nvendas.orders'
 const maxSavedOrders = 30
 
-export interface SavedOrder extends Omit<OrderConfirmation, 'whatsappUrl'> {
+export interface SavedOrder extends Omit<OrderConfirmation, 'whatsappUrl' | 'summary'> {
   items: OrderItemRequest[]
 }
 
@@ -45,15 +43,23 @@ function storeList(key: string, items: unknown[]): void {
   }
 }
 
-export const readCart = () => readList(cartKey, isOrderItem)
-export const storeCart = (items: OrderItemRequest[]) => storeList(cartKey, items)
-export const readOrders = () => readList(ordersKey, isSavedOrder)
+export type OrderStorage = ReturnType<typeof createOrderStorage>
 
-export const deleteOrders = () => storeList(ordersKey, [])
-
-export function saveOrder(confirmation: OrderConfirmation, items: OrderItemRequest[]): SavedOrder[] {
-  const { whatsappUrl: _whatsappUrl, ...orderDetails } = confirmation
-  const orders = [{ ...orderDetails, items }, ...readOrders()].slice(0, maxSavedOrders)
-  storeList(ordersKey, orders)
-  return orders
+/** Separa por usuário e cliente, para um não ver o pedido do outro no mesmo aparelho. */
+export function createOrderStorage(login: string, customerCode: string) {
+  const cartKey = `nvendas.cart.${login}.${customerCode}`
+  const ordersKey = `nvendas.orders.${login}.${customerCode}`
+  const readOrders = () => readList(ordersKey, isSavedOrder)
+  return {
+    readCart: () => readList(cartKey, isOrderItem),
+    storeCart: (items: OrderItemRequest[]) => storeList(cartKey, items),
+    readOrders,
+    deleteOrders: () => storeList(ordersKey, []),
+    saveOrder(confirmation: OrderConfirmation, items: OrderItemRequest[]): SavedOrder[] {
+      const { whatsappUrl: _whatsappUrl, summary: _summary, ...orderDetails } = confirmation
+      const orders = [{ ...orderDetails, items }, ...readOrders()].slice(0, maxSavedOrders)
+      storeList(ordersKey, orders)
+      return orders
+    },
+  }
 }

@@ -6,7 +6,7 @@ import {
   type Product,
 } from '../../shared/contracts.ts'
 import { fetchProductsByCodes } from '../apiClient.ts'
-import { readCart, storeCart } from '../orderStorage.ts'
+import type { OrderStorage } from '../orderStorage.ts'
 
 export interface CartLine {
   product: Product
@@ -14,7 +14,10 @@ export interface CartLine {
 }
 
 function limitQuantity(quantity: number, product: Product): number {
-  return Math.max(0, Math.min(Math.trunc(quantity) || 0, product.stockQuantity, maxQuantityPerItem))
+  const { quantityStep, stockQuantity } = product
+  const largestQuantity = Math.floor(Math.min(stockQuantity, maxQuantityPerItem) / quantityStep) * quantityStep
+  const roundedQuantity = Math.ceil((Math.trunc(quantity) || 0) / quantityStep) * quantityStep
+  return Math.max(0, Math.min(roundedQuantity, largestQuantity))
 }
 
 async function loadCartLines(items: OrderItemRequest[]): Promise<CartLine[]> {
@@ -33,13 +36,13 @@ export function toOrderItems(lines: CartLine[]): OrderItemRequest[] {
 
 export type Cart = ReturnType<typeof useCart>
 
-export function useCart() {
+export function useCart(storage: OrderStorage) {
   const [lines, setLines] = useState<CartLine[]>([])
   const [isRestored, setIsRestored] = useState(false)
 
   useEffect(() => {
     let isCurrent = true
-    loadCartLines(readCart()).then(
+    loadCartLines(storage.readCart()).then(
       (restoredLines) => {
         if (!isCurrent) return
         setLines((current) => (current.length > 0 ? current : restoredLines))
@@ -54,7 +57,7 @@ export function useCart() {
   }, [])
 
   useEffect(() => {
-    if (isRestored || lines.length > 0) storeCart(toOrderItems(lines))
+    if (isRestored || lines.length > 0) storage.storeCart(toOrderItems(lines))
   }, [lines, isRestored])
 
   function changeQuantity(product: Product, requestedQuantity: number) {

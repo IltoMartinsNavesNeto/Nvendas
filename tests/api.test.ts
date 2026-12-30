@@ -1,33 +1,29 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Product } from '../src/shared/contracts.ts'
-import { buildServer } from '../src/server/buildServer.ts'
-import { SampleCatalogRepository } from '../src/server/catalog/sampleCatalogRepository.ts'
-import { samplePriceTables } from '../src/server/catalog/sampleProducts.ts'
+import { loadConfig } from '../src/server/config.ts'
 import type { ErpOrder } from '../src/server/erp/erpOrderGateway.ts'
 import { SimulatedOrderGateway } from '../src/server/erp/simulatedOrderGateway.ts'
-import { loadConfig } from '../src/server/config.ts'
+import { createPublicServer, createSignedInServer, type SignedInServer } from './testServer.ts'
 
-function createTestServer(priceTableCode = 'varejo', orderGateway = new SimulatedOrderGateway()) {
-  return buildServer({
-    catalogRepository: new SampleCatalogRepository(),
-    orderGateway,
-    priceTableCode,
-    priceTables: samplePriceTables,
-    storeWhatsappNumber: '5500000000000',
-  })
-}
+const createTestServer = (priceTableCode = 'varejo', orderGateway = new SimulatedOrderGateway()) =>
+  createSignedInServer('seller', { priceTableCode, orderGateway })
 
 function createOrderPayload(overrides: Record<string, unknown> = {}) {
   return {
     requestKey: 'a'.repeat(32),
     expectedTotalCents: 17980,
     items: [{ productCode: '1001', quantity: 2 }],
+    paymentTermCode: 'boleto28',
+    deliveryCode: 'retirada',
+    discountPercent: 0,
+    purchaseNumber: '',
+    notes: '',
     ...overrides,
   }
 }
 
-async function postOrder(payload: object, server?: Awaited<ReturnType<typeof createTestServer>>) {
+async function postOrder(payload: object, server?: SignedInServer) {
   const targetServer = server ?? (await createTestServer())
   return targetServer.inject({ method: 'POST', url: '/api/orders', payload })
 }
@@ -112,16 +108,13 @@ const invalidPayloads = [
   createOrderPayload({ items: [{ ...repeatedItem, priceCents: 1 }] }),
   createOrderPayload({ items: [repeatedItem, repeatedItem] }),
   createOrderPayload({ requestKey: 'curta' }),
+  createOrderPayload({ discountPercent: -1 }),
+  createOrderPayload({ notes: 'linha\noutra' }),
+  createOrderPayload({ customerCode: '102' }),
 ]
 
 test('recusa entradas inválidas sem expor detalhes', async () => {
-  const server = await buildServer({
-    catalogRepository: new SampleCatalogRepository(),
-    orderGateway: new SimulatedOrderGateway(),
-    priceTableCode: 'varejo',
-    priceTables: samplePriceTables,
-    storeWhatsappNumber: '',
-  })
+  const server = await createTestServer()
   for (const payload of invalidPayloads) {
     const response = await postOrder(payload, server)
     assert.equal(response.statusCode, 400)
@@ -140,7 +133,7 @@ test('limita a quantidade de pedidos por minuto', async () => {
 })
 
 test('envia política de conteúdo sem código embutido', async () => {
-  const response = await (await createTestServer()).inject('/api/store')
+  const response = await (await createPublicServer()).inject('/api/store')
   const contentPolicy = String(response.headers['content-security-policy'])
   assert.ok(contentPolicy.includes("script-src 'self'"))
   assert.equal(contentPolicy.includes('unsafe-inline'), false)
@@ -222,4 +215,50 @@ test('esconde produtos sem estoque quando pedido', async () => {
   const inStock = await server.inject('/api/products?search=1003&onlyInStock=true')
   assert.equal(all.json().totalProducts, 1)
   assert.equal(inStock.json().totalProducts, 0)
+})
+
+test('pedido fora das regras não chega ao ERP', async () => {
+  const orderGateway = new UnstableOrderGateway(0, 0)
+  const server = await createTestServer('varejo', orderGateway)
+  const refused = [
+    createOrderPayload({ expectedTotalCents: 8990, items: [{ productCode: '1001', quantity: 1 }] }),
+    createOrderPayload({ discountPercent: 6 }),
+    createOrderPayload({ paymentTermCode: 'inexistente' }),
+  ]
+  for (const payload of refused) {
+    const response = await postOrder(payload, server)
+    assert.equal(response.statusCode, 409)
+    assert.equal(response.json().code, 'businessRule')
+  }
+  assert.equal(orderGateway.launchCount, 0)
+})
+
+test('cotação e pedido chegam ao mesmo total, com desconto, frete e resumo', async () => {
+  const server = await createTestServer()
+  const { requestKey, expectedTotalCents: _total, purchaseNumber: _number, notes: _notes, ...choices } = createOrderPayload({
+    paymentTermCode: 'pix',
+    deliveryCode: 'entrega',
+    discountPercent: 5,
+  }) as ReturnType<typeof createOrderPayload>
+  const quote = (await server.inject({ method: 'POST', url: '/api/orders/quote', payload: choices })).json()
+  assert.equal(quote.totalCents, 17980 - 1259 + 4500)
+  const payload = { ...choices, requestKey, expectedTotalCents: quote.totalCents, purchaseNumber: 'PC-7', notes: 'Portão 2' }
+  const order = (await postOrder(payload, server)).json()
+  assert.equal(order.totalCents, quote.totalCents)
+  assert.ok(order.summary.includes('PC-7') && order.summary.includes('Portão 2') && order.summary.includes('Desconto'))
+})
+
+test('vende só em múltiplos da embalagem', async () => {
+  const items = [{ productCode: '6004', quantity: 55 }]
+  const response = await postOrder(createOrderPayload({ expectedTotalCents: 70950, items }))
+  assert.equal(response.json().code, 'invalidQuantity')
+})
+
+test('cliente com boleto vencido compra à vista, mas não a prazo', async () => {
+  const server = await createTestServer()
+  await server.inject({ method: 'PUT', url: '/api/session/customer', payload: { customerCode: '102' } })
+  const onCredit = await postOrder(createOrderPayload({ expectedTotalCents: 15980 }), server)
+  const cash = await postOrder(createOrderPayload({ expectedTotalCents: 15660, paymentTermCode: 'pix' }), server)
+  assert.equal(onCredit.json().code, 'businessRule')
+  assert.equal(cash.statusCode, 201)
 })
