@@ -63,3 +63,66 @@ export interface ApiError {
   code: ApiErrorCode
   message: string
 }
+
+export interface PaymentTerm {
+  code: string
+  name: string
+  /** Um prazo em dias para cada parcela. Zero é à vista. */
+  dueInDays: number[]
+  discountPercent: number
+}
+
+export interface DeliveryOption {
+  code: string
+  name: string
+  feeCents: number
+  /** A partir deste valor a entrega é grátis. */
+  freeFromCents: number | null
+  businessDays: number | null
+}
+
+export interface Installment {
+  dueInDays: number
+  amountCents: number
+}
+
+export type RuleCode =
+  | 'customerBlocked'
+  | 'minimumOrder'
+  | 'discountAboveLimit'
+  | 'overdueInvoices'
+  | 'creditExceeded'
+  | 'minimumInstallment'
+
+export interface RuleIssue {
+  code: RuleCode
+  message: string
+}
+
+export interface Quote {
+  subtotalCents: number
+  discountCents: number
+  deliveryFeeCents: number
+  totalCents: number
+  installments: Installment[]
+  /** O pedido só pode ser confirmado com esta lista vazia. */
+  issues: RuleIssue[]
+  /** Valor que falta para a entrega grátis, quando existe essa opção. */
+  missingForFreeDeliveryCents: number
+}
+
+export interface Customer {
+  code: string
+  name: string
+  isBlocked: boolean
+  overdueInvoiceCount: number
+  /** Nulo quando o cadastro não informa um limite. */
+  creditLimitCents: number | null
+  openBalanceCents: number
+}
+
+export type UserRole = 'buyer' | 'seller'
+
+export function getAvailableCreditCents({ creditLimitCents, openBalanceCents }: Customer): number | null {
+  return creditLimitCents === null ? null : Math.max(0, creditLimitCents - openBalanceCents)
+}
