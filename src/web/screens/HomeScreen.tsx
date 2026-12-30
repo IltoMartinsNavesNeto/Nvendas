@@ -1,4 +1,5 @@
 import { formatCents } from '../../shared/money.ts'
+import { Icon } from '../components/Icon.tsx'
 import { getScreenLink } from '../hooks/useScreen.ts'
 
 interface HomeScreenProps {
@@ -18,13 +19,13 @@ export function HomeScreen(props: HomeScreenProps) {
       {notice && <p className="storeNotice">{notice}</p>}
       <div className="homeOptions">
         <a className="homeOption isPrimary" href={getScreenLink('sell')}>
-          <span className="homeIcon" aria-hidden="true">🛒</span>
+          <Icon name="bag" />
           <strong>Nova venda</strong>
           <span>Escolha os produtos e confirme o pedido</span>
         </a>
         {cartItemCount > 0 && (
           <button type="button" className="homeOption" onClick={onOpenCart}>
-            <span className="homeIcon" aria-hidden="true">📝</span>
+            <Icon name="clock" />
             <strong>Continuar pedido</strong>
             <span>
               {cartItemCount === 1 ? '1 produto' : `${cartItemCount} produtos`}, {formatCents(cartTotalCents)}
@@ -32,17 +33,17 @@ export function HomeScreen(props: HomeScreenProps) {
           </button>
         )}
         <a className="homeOption" href={getScreenLink('products')}>
-          <span className="homeIcon" aria-hidden="true">📦</span>
+          <Icon name="box" />
           <strong>Produtos e preços</strong>
           <span>Só para consultar</span>
         </a>
         <button type="button" className="homeOption" onClick={onOpenOrders}>
-          <span className="homeIcon" aria-hidden="true">📋</span>
+          <Icon name="receipt" />
           <strong>Meus pedidos</strong>
           <span>{orderCount > 0 ? `${orderCount} neste aparelho` : 'Nenhum pedido ainda'}</span>
         </button>
         <a className="homeOption" href={getScreenLink('settings')}>
-          <span className="homeIcon" aria-hidden="true">⚙️</span>
+          <Icon name="settings" />
           <strong>Configurações</strong>
           <span>Fundo, texto e produtos</span>
         </a>

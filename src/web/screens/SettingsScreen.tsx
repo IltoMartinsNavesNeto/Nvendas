@@ -1,11 +1,12 @@
 import { ClearOrders } from '../components/ClearOrders.tsx'
+import type { IconName } from '../components/Icon.tsx'
 import { OptionGroup } from '../components/OptionGroup.tsx'
 import type { Preferences, TextSize, ThemeChoice } from '../preferences.ts'
 
-const themeOptions: { value: ThemeChoice; label: string; icon: string }[] = [
-  { value: 'light', label: 'Claro', icon: '☀️' },
-  { value: 'dark', label: 'Escuro', icon: '🌙' },
-  { value: 'auto', label: 'Automático', icon: '📱' },
+const themeOptions: { value: ThemeChoice; label: string; icon: IconName }[] = [
+  { value: 'light', label: 'Claro', icon: 'sun' },
+  { value: 'dark', label: 'Escuro', icon: 'moon' },
+  { value: 'auto', label: 'Automático', icon: 'device' },
 ]
 
 const textSizeOptions: { value: TextSize; label: string }[] = [

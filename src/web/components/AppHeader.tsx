@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { getScreenLink } from '../hooks/useScreen.ts'
+import { Icon } from './Icon.tsx'
 
 interface AppHeaderProps {
   isDark: boolean
@@ -23,7 +24,7 @@ export function AppHeader({ isDark, onToggleTheme, orderCount, onOpenOrders, chi
           aria-label={isDark ? 'Mudar para fundo branco' : 'Mudar para fundo preto'}
           onClick={onToggleTheme}
         >
-          <span aria-hidden="true">{isDark ? '☀️' : '🌙'}</span>
+          <Icon name={isDark ? 'sun' : 'moon'} />
         </button>
         <button type="button" onClick={onOpenOrders}>
           Pedidos{orderCount > 0 && ` (${orderCount})`}
