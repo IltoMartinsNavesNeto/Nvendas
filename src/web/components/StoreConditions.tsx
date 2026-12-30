@@ -12,7 +12,7 @@ export function StoreConditions({ store, onClose }: StoreConditionsProps) {
   return (
     <article className="storeConditions">
       <header>
-        <h2 id="dialogTitle">Condições de venda e privacidade</h2>
+        <h2 id="dialogTitle">Nossas políticas</h2>
         <button type="button" className="quietButton" onClick={onClose}>
           Fechar
         </button>
@@ -53,6 +53,13 @@ export function StoreConditions({ store, onClose }: StoreConditionsProps) {
         <li>O login usa um cookie necessário, que termina em 8 horas. Não há cookie de publicidade.</li>
         <li>Carrinho e lista de pedidos ficam neste aparelho. Você apaga a lista em Ajustes.</li>
         <li>Para confirmar a compra, a loja consulta seu cadastro, crédito e títulos em aberto.</li>
+      </ul>
+
+      <h3>Segurança</h3>
+      <ul>
+        <li>A loja não consegue ler sua senha: só guardamos um código gerado a partir dela.</li>
+        <li>Cinco senhas erradas bloqueiam o usuário por 15 minutos.</li>
+        <li>Cada pessoa só vê os clientes e preços ligados ao seu usuário.</li>
       </ul>
     </article>
   )

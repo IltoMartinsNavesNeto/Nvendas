@@ -1,6 +1,8 @@
+import type { StoreInfo } from '../../shared/contracts.ts'
 import { getScreenLink, type ScreenName } from '../hooks/useScreen.ts'
 import { Icon, type IconName } from './Icon.tsx'
 import { Logo } from './Logo.tsx'
+import { PoliciesButton } from './PoliciesButton.tsx'
 
 const links: { screenName: ScreenName; label: string; icon: IconName }[] = [
   { screenName: 'home', label: 'Início', icon: 'home' },
@@ -11,6 +13,7 @@ const links: { screenName: ScreenName; label: string; icon: IconName }[] = [
 ]
 
 interface AppHeaderProps {
+  store: StoreInfo
   isSeller: boolean
   currentScreen: ScreenName
   cartItemCount: number
@@ -18,7 +21,8 @@ interface AppHeaderProps {
   onToggleTheme: () => void
 }
 
-export function AppHeader({ isSeller, currentScreen, cartItemCount, isDark, onToggleTheme }: AppHeaderProps) {
+export function AppHeader(props: AppHeaderProps) {
+  const { store, isSeller, currentScreen, cartItemCount, isDark, onToggleTheme } = props
   return (
     <header className="appHeader">
       <div className="headerContent">
@@ -44,14 +48,19 @@ export function AppHeader({ isSeller, currentScreen, cartItemCount, isDark, onTo
             </a>
           ))}
         </nav>
-        <button
-          type="button"
-          className="iconButton"
-          aria-label={isDark ? 'Mudar para fundo branco' : 'Mudar para fundo preto'}
-          onClick={onToggleTheme}
-        >
-          <Icon name={isDark ? 'sun' : 'moon'} />
-        </button>
+        <div className="headerActions">
+          <PoliciesButton store={store} className="iconButton policiesButton" label="Nossas políticas">
+            <Icon name="shield" />
+          </PoliciesButton>
+          <button
+            type="button"
+            className="iconButton"
+            aria-label={isDark ? 'Mudar para fundo branco' : 'Mudar para fundo preto'}
+            onClick={onToggleTheme}
+          >
+            <Icon name={isDark ? 'sun' : 'moon'} />
+          </button>
+        </div>
       </div>
     </header>
   )

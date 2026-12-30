@@ -78,6 +78,7 @@ export function Workspace({ session, store, preferences: preferenceState, onSign
   return (
     <>
       <AppHeader
+        store={store}
         isSeller={isSeller}
         currentScreen={currentScreen}
         cartItemCount={cart.lines.length}
